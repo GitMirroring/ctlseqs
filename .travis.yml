@@ -30,10 +30,6 @@ addons:
       - autoconf-archive
       - dejagnu
 
-branches:
-  only:
-    - master
-
 before_script:
   - test $TRAVIS_OS_NAME$CC = osxgcc && export CC=gcc-9 || true
 
