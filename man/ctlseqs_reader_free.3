@@ -1,0 +1,34 @@
+.TH CTLSEQS_MATCHER_FREE 3 "Sep 01, 2020" 0.1.0 "Ctlseqs Library Manual"
+.
+.SH NAME
+ctlseqs_reader_free - free control sequence reader
+.
+.SH SYNOPSYS
+.nf
+.B #include <ctlseqs.h>
+.PP
+.BI "void ctlseqs_reader_free(struct ctlseqs_reader *" reader ");"
+.fi
+.
+.SH DESCRIPTION
+Destroys a
+.I reader
+instance created by
+.BR ctlseqs_reader_init ()
+and release its holding memory.
+.PP
+If
+.I reader
+is NULL, this function has no effect.
+.
+.SH RETURN VALUE
+This function has no return values.
+.
+.SH SEE ALSO
+.BR ctlseqs_reader_init (3)
+.
+.SH COPYRIGHT
+Copyright (c)  2020  CismonX <admin@cismon.net>
+.PP
+Copying and distribution of this file, with or without modification, are permitted in any medium without royalty, provided the copyright notice and this notice are preserved.
+This file is offered as-is, without any warranty.
