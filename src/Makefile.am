@@ -18,4 +18,4 @@
 lib_LTLIBRARIES       = libctlseqs.la
 libctlseqs_la_SOURCES = ctlseqs.c
 
-include_HEADERS       = ctlseqs.h ctlseqs.hh
+include_HEADERS       = ctlseqs.h

@@ -5,18 +5,18 @@
  * 
  * This file is part of the ctlseqs library.
  *
- * This library is free software: you can redistribute it and/or modify
+ * Ctlseqs is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * This library is distributed in the hope that it will be useful,
+ * Ctlseqs is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this library.  If not, see <https://www.gnu.org/licenses/>.
+ * along with ctlseqs.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #ifdef HAVE_CONFIG_H
@@ -346,7 +346,9 @@ ctlseqs_match(struct ctlseqs_reader *reader, struct ctlseqs_matcher const *match
         }
     }
     reader->state = state;
-    reader->buf_start += idx;
+    if (!reader->retain_partial || retval != CTLSEQS_PARTIAL) {
+        reader->buf_start += idx;
+    }
     if (reader->buf_start == reader->buf_end) {
         reader->buf_start = 0;
         reader->buf_end = 0;

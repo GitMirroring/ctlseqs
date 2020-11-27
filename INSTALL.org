@@ -11,22 +11,16 @@
 ** Copy Library Code to Your Project
 
   This is the recommended way to use this library. Just copy [[file:src/ctlseqs.h][ctlseqs.h]] and
-  [[file:src/ctlseqs.c][ctlseqs.c]] (and optionally the C++ wrapper [[file:src/ctlseqs.hh][ctlseqs.hh]]) to your project and
-  build it alongside with other code.
+  [[file:src/ctlseqs.c][ctlseqs.c]] to your project and build it alongside with other code.
 
-  No precautions need to be taken, as ctlseqs has no third-party dependencies
-  and does not require any fancy compiler flags or CPP macros. An ISO C99 and
-  POSIX.1-2008 compliant C implementation would suffice.
+  Requires an ISO C99 and POSIX.1-2008 compliant C implementation.
 
 ** Build and Install From Source
 
   Alternatively, You may want a systemwide installation of the library and
   link it to your project. Some scripts are provided to help you with that.
   
-  GNU Autoconf, Automake, Libtool and Autoconf Archive is required.
-
-  Generate and execute configure script. There are no custom configuration
-  options available for this library, just builtin ones.
+  Requires GNU Autoconf, Automake, Libtool and Autoconf Archive.
 
   #+BEGIN_SRC shell
     autoreconf --install
@@ -35,7 +29,7 @@
 
   Compile the library source code, as well as [[file:examples][examples]] and test suites.
   Optionally, you can run the test suite (requires DejaGnu), install the
-  binary and man pages to your prefix.
+  binary and man pages.
 
   #+BEGIN_SRC shell
     make && make check && make install
