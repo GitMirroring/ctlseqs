@@ -44,7 +44,7 @@
 struct sixdraw_ctx {
     struct termios          termios;
     union ctlseqs_value     buffer[10];
-    char                   *prog_name;
+    char const             *prog_name;
     struct ctlseqs_matcher *matcher;
     struct ctlseqs_reader  *reader;
     bool                    has_termios;
@@ -59,7 +59,7 @@ struct sixdraw_ctx {
 };
 
 static inline void
-sixdraw_print_error(struct sixdraw_ctx *ctx, char const *msg)
+sixdraw_print_error(struct sixdraw_ctx const *ctx, char const *msg)
 {
     dprintf(ctx->out_fd, "%s: [error] %s.\n", ctx->prog_name, msg);
 }
