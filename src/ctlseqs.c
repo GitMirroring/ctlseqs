@@ -331,19 +331,21 @@ ctlseqs_match(struct ctlseqs_reader *reader, struct ctlseqs_matcher const *match
         state = ctlseqs_state_transit(state, buf[idx]);
         if (state == ctlseqs_state_err) {
             retval = CTLSEQS_NOSEQ;
-            for (; idx < len; ++idx) {
-                if (buf[idx] == 0x1b) {
-                    break;
-                }
-            }
-            reader->buffer[0].num = idx;
-            reader->buffer[1].str = buf;
             break;
         }
         if (state == ctlseqs_state_done) {
             retval = ctlseqs_match_pattern(reader, matcher);
             break;
         }
+    }
+    if (retval == CTLSEQS_PARTIAL || retval == CTLSEQS_NOSEQ) {
+        for (; idx < len; ++idx) {
+            if (buf[idx] == 0x1b) {
+                break;
+            }
+        }
+        reader->buffer[0].num = idx;
+        reader->buffer[1].str = buf;
     }
     reader->state = state;
     if (!reader->retain_partial || retval != CTLSEQS_PARTIAL) {
