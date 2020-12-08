@@ -120,13 +120,6 @@ before
 You may want this option enabled if
 .I fd
 is maintained in an event loop.
-.TP
-.B CTLSEQS_READER_RETAIN_PARTIAL
-When
-.BR ctlseqs_read ()
-returns
-.BR CTLSEQS_PARTIAL ,
-preserve the partially matched sequence in the internal buffer for future calls.
 .
 .SH RETURN VALUE
 .TP
@@ -135,14 +128,11 @@ Success.
 .TP
 .B CTLSEQS_NOMEM
 Fails to allocate sufficient memory.
-.SH BUGS
-After a successful
-.BR ctlseqs_read ()
-call, changing
+.TP
+.B CTLSEQS_ERROR
+Attempts to change
 .I maxlen
-to a smaller value on the same
-.I reader
-may result in data loss due to truncation of the internal read buffer.
+value, but data in the internal read buffer will be lost due to truncation, if done so.
 .
 .SH SEE ALSO
 .BR ctlseqs_read (3)

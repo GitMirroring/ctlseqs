@@ -349,8 +349,7 @@
 
 /* Reader option flags */
 
-#define CTLSEQS_READER_NO_POLL        (1 << 0)  // Do not poll() before read()
-#define CTLSEQS_READER_RETAIN_PARTIAL (1 << 1)  // Retain data after a partial match
+#define CTLSEQS_READER_NO_POLL (1 << 0)  // Do not poll() before read()
 
 /* Function return status codes */
 

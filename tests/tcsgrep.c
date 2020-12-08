@@ -389,6 +389,9 @@ main(int argc, char **argv)
             case CTLSEQS_PARTIAL:
                 print_generic_seq("PARTIAL", buffer);
                 break;
+            case CTLSEQS_NOMATCH:
+                print_generic_seq("NOMATCH", buffer);
+                break;
             case CTLSEQS_NOSEQ:
                 print_generic_seq("NOSEQ", buffer);
                 if (buffer[1].str[0] == 0x03) {
