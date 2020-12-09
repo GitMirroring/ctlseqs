@@ -381,7 +381,7 @@ main(int argc, char **argv)
                 printf("TIMEOUT\n");
                 break;
             case CTLSEQS_INTR:
-                printf("INTERRUPTED\n");
+                printf("INTR\n");
                 break;
             case CTLSEQS_EOF:
                 printf("EOF\n");

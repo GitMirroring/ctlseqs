@@ -162,8 +162,8 @@ ctlseqs_poll(struct pollfd *pollfd, int timeout)
 CTLSEQS_HOT static inline int
 ctlseqs_do_read(struct ctlseqs_reader *reader)
 {
-    char *buf = reader->rbuf + reader->buf_start + reader->last_idx;
-    ssize_t nbytes = read(reader->pollfd.fd, buf, reader->readlen - reader->buf_start);
+    size_t offset = reader->buf_start + reader->last_idx;
+    ssize_t nbytes = read(reader->pollfd.fd, reader->rbuf + offset, reader->readlen - offset);
     if (CTLSEQS_UNLIKELY(nbytes == -1)) {
         if (errno == EAGAIN || errno == EWOULDBLOCK) {
             return CTLSEQS_TIMEOUT;
@@ -331,6 +331,7 @@ ctlseqs_match(struct ctlseqs_reader *reader, struct ctlseqs_matcher const *match
     for (idx = reader->last_idx; idx < len; ++idx) {
         state = ctlseqs_state_transition(state, buf[idx]);
         if (state == ctlseqs_state_err) {
+            // Anything before next ESC is definitely not a control sequence.
             for (; idx < len; ++idx) {
                 if (buf[idx] == 0x1b) {
                     break;
@@ -341,24 +342,39 @@ ctlseqs_match(struct ctlseqs_reader *reader, struct ctlseqs_matcher const *match
         }
         if (state == ctlseqs_state_done) {
             retval = ctlseqs_match_pattern(reader, matcher);
+            ++idx;
             break;
         }
     }
-    reader->state = state >= ctlseqs_state_done ? ctlseqs_state_none : state;
-    if (retval == CTLSEQS_NOMATCH || retval == CTLSEQS_PARTIAL || retval == CTLSEQS_NOSEQ) {
+    if (retval < 0) {
         reader->buffer[0].num = idx;
         reader->buffer[1].str = buf;
     }
     if (retval == CTLSEQS_PARTIAL) {
         reader->last_idx = idx;
+        if (CTLSEQS_UNLIKELY(reader->buf_start + idx == reader->readlen)) {
+            // Buffer is full but a match is still pending.
+            // This may happen when the reader's maxlen option is not large enough to hold a sequence,
+            // or when the the sequences are produced faster than consumed.
+            if (reader->buf_start > reader->readlen / 2) {
+                memcpy(reader->rbuf, reader->rbuf + reader->buf_start, idx);
+                reader->buf_start = 0;
+                reader->buf_end = idx;
+            } else {
+                // We could memmove() here, but having a buffer no larger than twice the size of a sequence
+                // is hardly what a normal program would desire.
+                retval = CTLSEQS_NOMEM;
+            }
+        }
     } else {
         reader->buf_start += idx;
         reader->last_idx = 0;
+        if (reader->buf_start == reader->buf_end) {
+            reader->buf_start = 0;
+            reader->buf_end = 0;
+        }
     }
-    if (reader->buf_start == reader->buf_end) {
-        reader->buf_start = 0;
-        reader->buf_end = 0;
-    }
+    reader->state = state >= ctlseqs_state_done ? ctlseqs_state_none : state;
     return retval;
 }
 
@@ -459,14 +475,10 @@ ctlseqs_reader_setopt(struct ctlseqs_reader *reader, struct ctlseqs_reader_opts 
     size_t readlen = options->maxlen;
     if (reader->readlen != readlen) {
         char *rbuf;
-        if (reader->rbuf == NULL) {
-            rbuf = malloc(readlen);
-        } else {
-            if (readlen < reader->buf_end) {
-                return CTLSEQS_ERROR;
-            }
-            rbuf = realloc(reader->rbuf, readlen);
+        if (readlen < reader->buf_end) {
+            return CTLSEQS_ERROR;
         }
+        rbuf = realloc(reader->rbuf, readlen);
         if (rbuf == NULL) {
             return CTLSEQS_NOMEM;
         }

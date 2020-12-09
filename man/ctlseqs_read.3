@@ -51,6 +51,7 @@ A control sequence is successfully read, but fails to match any pattern in
 .TP
 .B CTLSEQS_PARTIAL
 Data is read successfully and can be recognized as part of a control sequence, but is not yet terminated.
+Partial sequence is not consumed from the read buffer.
 .TP
 .B CTLSEQS_NOSEQ
 Data is read successfully, but cannot be recognized as a valid control sequence.
@@ -59,6 +60,11 @@ Data is read successfully, but cannot be recognized as a valid control sequence.
 The specified
 .I timeout
 has expired, and no data is read.
+.TP
+.B CTLSEQS_NOMEM
+Like
+.BR CTLSEQS_PARTIAL ,
+but the internal read buffer is full, and no data can be further read.
 .TP
 .B CTLSEQS_EOF
 End-of-file is encountered, and no data is read.
