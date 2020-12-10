@@ -409,6 +409,9 @@ ssize_t
 ctlseqs_read(struct ctlseqs_reader *reader, struct ctlseqs_matcher const *matcher, int timeout);
 
 void
+ctlseqs_purge(struct ctlseqs_reader *reader, size_t nbytes);
+
+void
 ctlseqs_reader_free(struct ctlseqs_reader *reader);
 
 #ifdef __cplusplus
