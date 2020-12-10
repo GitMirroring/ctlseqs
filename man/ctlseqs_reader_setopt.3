@@ -104,9 +104,10 @@ If the
 .BR ctlseqs_read ()
 call returns
 .BR CTLSEQS_NOSEQ ,
-.B CTLSEQS_NOMATCH
+.BR CTLSEQS_NOMATCH ,
+.B CTLSEQS_PARTIAL
 or
-.BR CTLSEQS_PARTIAL ,
+.BR CTLSEQS_NOMEM ,
 the length of the entire string followed by the string itself will be stored into the buffer.
 .SS Flags
 .TP
