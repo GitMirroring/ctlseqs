@@ -1,14 +1,14 @@
-.TH CTLSEQS_MATCHER_SETOPT 3 "Sep 01, 2020" 0.1.0 "Ctlseqs Library Manual"
+.TH CTLSEQS_MATCHER_CONFIG 3 "Sep 01, 2020" 0.1.0 "Ctlseqs Library Manual"
 .
 .SH NAME
-ctlseqs_matcher_setopt - set control sequence matcher options
+ctlseqs_matcher_config - configure control sequence matcher
 .
 .SH SYNOPSYS
 .nf
 .B #include <ctlseqs.h>
 .PP
-.BI "int ctlseqs_matcher_setopt(struct ctlseqs_matcher *" matcher ,
-.BI "    struct ctlseqs_matcher_opts const *" options );
+.BI "int ctlseqs_matcher_config(struct ctlseqs_matcher *" matcher ,
+.BI "    struct ctlseqs_matcher_options const *" options );
 .fi
 .
 .SH DESCRIPTION
@@ -18,13 +18,13 @@ Changes the properties of the given
 The
 .I options
 argument is a pointer to a
-.BR "struct ctlseqs_matcher_opts" ,
+.BR "struct ctlseqs_matcher_options" ,
 whose definition is shown below:
 .PP
 .nf
 .in +4n
 .EX
-struct ctlseqs_matcher_opts {
+struct ctlseqs_matcher_options {
     char const *const *patterns;
     size_t             npatterns;
 };

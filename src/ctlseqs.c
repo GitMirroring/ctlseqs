@@ -389,7 +389,7 @@ ctlseqs_matcher_init()
 }
 
 int
-ctlseqs_matcher_setopt(struct ctlseqs_matcher *matcher, struct ctlseqs_matcher_opts const *options)
+ctlseqs_matcher_config(struct ctlseqs_matcher *matcher, struct ctlseqs_matcher_options const *options)
 {
     size_t node_pool_idx = 0, max_format_size = 0;
     if (matcher->node_pool == NULL) {
@@ -470,7 +470,7 @@ ctlseqs_reader_init()
 }
 
 int
-ctlseqs_reader_setopt(struct ctlseqs_reader *reader, struct ctlseqs_reader_opts const *options)
+ctlseqs_reader_config(struct ctlseqs_reader *reader, struct ctlseqs_reader_options const *options)
 {
     size_t readlen = options->maxlen;
     if (reader->readlen != readlen) {

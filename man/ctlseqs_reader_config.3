@@ -1,32 +1,32 @@
-.TH CTLSEQS_READER_SETOPT 3 "Sep 01, 2020" 0.1.0 "Ctlseqs Library Manual"
+.TH CTLSEQS_READER_CONFIG 3 "Sep 01, 2020" 0.1.0 "Ctlseqs Library Manual"
 .
 .SH NAME
-ctlseqs_reader_setopt - set control sequence reader options
+ctlseqs_reader_config - configure control sequence reader
 .
 .SH SYNOPSYS
 .nf
 .B #include <ctlseqs.h>
 .PP
-.BI "int ctlseqs_reader_setopt(struct ctlseqs_reader *" reader ,
-.BI "    struct ctlseqs_reader_opts const *" options );
+.BI "int ctlseqs_reader_config(struct ctlseqs_reader *" reader ,
+.BI "    struct ctlseqs_reader_options const *" options );
 .fi
 .
 .SH DESCRIPTION
 Function
-.BR ctlseqs_reader_setopt ()
+.BR ctlseqs_reader_config ()
 changes the properties of the given
 .IR reader .
 .PP
 The
 .I options
 argument is a pointer to a
-.BR "struct ctlseqs_reader_opts" ,
+.BR "struct ctlseqs_reader_options" ,
 as shown below:
 .PP
 .nf
 .in +4n
 .EX
-struct ctlseqs_reader_opts {
+struct ctlseqs_reader_options {
     union ctlseqs_value *buffer;
     size_t               maxlen;
     int                  fd;

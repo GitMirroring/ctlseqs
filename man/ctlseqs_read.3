@@ -17,12 +17,12 @@ Attempts to read a terminal control sequence, and extract values according to gi
 The
 .I reader
 argument specifies the behaviour of the read operation, which can be configured with
-.BR ctlseqs_reader_setopt ().
+.BR ctlseqs_reader_config ().
 .PP
 The
 .I matcher
 argument specifies the expected patterns of control sequences to be matched upon after a successful read, which can be configured with
-.BR ctlseqs_matcher_setopt ().
+.BR ctlseqs_matcher_config ().
 A NULL
 .I matcher
 is allowed, acting as if
@@ -95,8 +95,8 @@ The byte following a single-shift should be a printable character.
 .B SOS [chrstr] ST
 Character string can be any bit combination which does not represent SOS or ST.
 .SH SEE ALSO
-.BR ctlseqs_matcher_setopt (3),
-.BR ctlseqs_reader_setopt (3)
+.BR ctlseqs_matcher_config (3),
+.BR ctlseqs_reader_config (3)
 .
 .SH COPYRIGHT
 Copyright (c)  2020  CismonX <admin@cismon.net>

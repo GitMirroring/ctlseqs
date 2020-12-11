@@ -367,12 +367,12 @@ struct ctlseqs_matcher;
 
 struct ctlseqs_reader;
 
-struct ctlseqs_matcher_opts {
+struct ctlseqs_matcher_options {
     char const *const *patterns;
     size_t             npatterns;
 };
 
-struct ctlseqs_reader_opts {
+struct ctlseqs_reader_options {
     union ctlseqs_value *buffer;
     size_t               maxlen;
     int                  fd;
@@ -394,7 +394,7 @@ struct ctlseqs_matcher *
 ctlseqs_matcher_init();
 
 int
-ctlseqs_matcher_setopt(struct ctlseqs_matcher *matcher, struct ctlseqs_matcher_opts const *options);
+ctlseqs_matcher_config(struct ctlseqs_matcher *matcher, struct ctlseqs_matcher_options const *options);
 
 void
 ctlseqs_matcher_free(struct ctlseqs_matcher *matcher);
@@ -403,7 +403,7 @@ struct ctlseqs_reader *
 ctlseqs_reader_init();
 
 int
-ctlseqs_reader_setopt(struct ctlseqs_reader *reader, struct ctlseqs_reader_opts const *options);
+ctlseqs_reader_config(struct ctlseqs_reader *reader, struct ctlseqs_reader_options const *options);
 
 ssize_t
 ctlseqs_read(struct ctlseqs_reader *reader, struct ctlseqs_matcher const *matcher, int timeout);

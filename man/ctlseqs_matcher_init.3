@@ -12,7 +12,7 @@ ctlseqs_matcher_init - initialize control sequence matcher
 .
 .SH DESCRIPTION
 Creates a control sequence matcher, which can be configured with
-.BR ctlseqs_matcher_setopt ().
+.BR ctlseqs_matcher_config ().
 .PP
 Instance of a control sequence matcher should be freed with
 .BR ctlseqs_matcher_free ().
@@ -25,7 +25,7 @@ holding the matcher instance.
 If the function fails to allocate sufficient memory, returns NULL.
 .
 .SH SEE ALSO
-.BR ctlseqs_matcher_setopt (3),
+.BR ctlseqs_matcher_config (3),
 .BR ctlseqs_matcher_free (3)
 .
 .SH COPYRIGHT

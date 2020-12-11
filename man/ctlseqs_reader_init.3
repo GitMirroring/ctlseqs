@@ -12,7 +12,7 @@ ctlseqs_reader_init - initialize control sequence reader
 .
 .SH DESCRIPTION
 Creates a control sequence reader, which can be configured with
-.BR ctlseqs_reader_setopt ().
+.BR ctlseqs_reader_config ().
 .PP
 Instance of a control sequence reader should be freed with
 .BR ctlseqs_reader_free ().
@@ -25,7 +25,7 @@ holding the reader instance.
 If the function fails to allocate sufficient memory, returns NULL.
 .
 .SH SEE ALSO
-.BR ctlseqs_reader_setopt (3),
+.BR ctlseqs_reader_config (3),
 .BR ctlseqs_reader_free (3)
 .
 .SH COPYRIGHT

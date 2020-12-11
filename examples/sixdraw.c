@@ -148,11 +148,11 @@ sixdraw_init(struct sixdraw_ctx *ctx, int argc, char **argv)
         CTLSEQS_RESP_PRIMARY_DA(CTLSEQS_PH_NUMS),
         CTLSEQS_RESP_DECRQM(CTLSEQS_PH_NUM, CTLSEQS_PH_NUM)
     };
-    struct ctlseqs_matcher_opts options = {
+    struct ctlseqs_matcher_options matcher_options = {
         .patterns  = patterns,
         .npatterns = sizeof(patterns) / sizeof(char const *),
     };
-    if (ctlseqs_matcher_setopt(ctx->matcher, &options) != 0) {
+    if (ctlseqs_matcher_config(ctx->matcher, &matcher_options) != 0) {
         sixdraw_print_error(ctx, "failed to set matcher options");
         return false;
     }
@@ -163,12 +163,12 @@ sixdraw_init(struct sixdraw_ctx *ctx, int argc, char **argv)
         sixdraw_print_error(ctx, "failed to initialize reader");
         return false;
     }
-    struct ctlseqs_reader_opts reader_opts = {
+    struct ctlseqs_reader_options reader_options = {
         .buffer = ctx->buffer,
         .fd     = ctx->in_fd,
         .maxlen = 32,
     };
-    if (ctlseqs_reader_setopt(ctx->reader, &reader_opts) != CTLSEQS_OK) {
+    if (ctlseqs_reader_config(ctx->reader, &reader_options) != CTLSEQS_OK) {
         sixdraw_print_error(ctx, "failed to set reader options");
         return false;
     }

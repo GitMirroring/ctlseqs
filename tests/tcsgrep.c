@@ -325,11 +325,11 @@ main(int argc, char **argv)
     for (size_t idx = 0; idx < npatterns; ++idx) {
         patterns[idx] = seqs[idx].pattern;
     }
-    struct ctlseqs_matcher_opts matcher_opts = {
+    struct ctlseqs_matcher_options matcher_options = {
         .patterns = patterns,
         .npatterns = npatterns,
     };
-    if (ctlseqs_matcher_setopt(matcher, &matcher_opts) != CTLSEQS_OK) {
+    if (ctlseqs_matcher_config(matcher, &matcher_options) != CTLSEQS_OK) {
         print_error(&ctx, "matcher setopt failed");
         return 1;
     }
@@ -339,12 +339,12 @@ main(int argc, char **argv)
         print_error(&ctx, "failed to initialize reader");
     }
     union ctlseqs_value buffer[16];
-    struct ctlseqs_reader_opts reader_opts = {
+    struct ctlseqs_reader_options reader_options = {
         .fd = STDIN_FILENO,
         .maxlen = ctx.limit,
         .buffer = buffer
     };
-    if (ctlseqs_reader_setopt(reader, &reader_opts) != CTLSEQS_OK) {
+    if (ctlseqs_reader_config(reader, &reader_options) != CTLSEQS_OK) {
         print_error(&ctx, "reader setopt failed");
         return 1;
     }
