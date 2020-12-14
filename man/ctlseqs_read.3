@@ -41,7 +41,7 @@ is enabled, this argument has no effect.
 .SH RETURN VALUE
 If a control sequence is successfully read, and matches at least one pattern in
 .IR matcher ,
-returns a non-negative integer representing the offset of one of the matching patterns.
+returns a non-negative integer representing the offset of a matching pattern.
 .PP
 Otherwise, returns a negative value:
 .TP
@@ -75,25 +75,6 @@ An unexpected error occurs during a system call within the function.
 .B CTLSEQS_INTR
 A system call within the function is interrupted by a signal, and no data is read.
 .
-.SH NOTES
-Any pattern in
-.I matcher
-must be a ECMA-35/ECMA-48 conformant escape sequence, and should also be recognizable by the matcher.
-Otherwise, function behaviour is undefined.
-.PP
-Currently supported escape sequences:
-.TP
-.B CSI [param...] [intmd...] final
-Parameter bytes are of range 0x30\(ti0x3f, intermediate bytes 0x20\(ti0x2f, and final byte 0x40\(ti0x7e.
-.TP
-.B (APC|DCS|OSC|PM) [cmdstr] ST
-Command string consists of bytes of printable characters and characters of range 0x08\(ti0x0d.
-.TP
-.B (SS2|SS3) ch
-The byte following a single-shift should be a printable character.
-.TP
-.B SOS [chrstr] ST
-Character string can be any bit combination which does not represent SOS or ST.
 .SH SEE ALSO
 .BR ctlseqs_matcher_config (3),
 .BR ctlseqs_reader_config (3)

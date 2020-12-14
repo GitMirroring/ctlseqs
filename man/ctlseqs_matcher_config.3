@@ -53,6 +53,26 @@ Success.
 .B CTLSEQS_NOMEM
 Fails to allocate sufficient memory.
 .
+.SH NOTES
+Any value in
+.I patterns
+must correspond to an ECMA-35/ECMA-48 conformant escape sequence, and should also be supported by the matcher.
+Otherwise, function behaviour is undefined.
+.PP
+Currently supported escape sequences:
+.TP
+.B CSI [param...] [intmd...] final
+Parameter bytes are of range 0x30\(ti0x3f, intermediate bytes 0x20\(ti0x2f, and final byte 0x40\(ti0x7e.
+.TP
+.B (APC|DCS|OSC|PM) [cmdstr] ST
+Command string consists of bytes of printable characters and characters of range 0x08\(ti0x0d.
+.TP
+.B (SS2|SS3) ch
+The byte following a single-shift should be a printable character.
+.TP
+.B SOS [chrstr] ST
+Character string can be any bit combination which does not represent SOS or ST.
+.
 .SH SEE ALSO
 .BR ctlseqs (7)
 .

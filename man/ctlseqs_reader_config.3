@@ -12,9 +12,7 @@ ctlseqs_reader_config - configure control sequence reader
 .fi
 .
 .SH DESCRIPTION
-Function
-.BR ctlseqs_reader_config ()
-changes the properties of the given
+Changes the properties of the given
 .IR reader .
 .PP
 The
@@ -53,7 +51,7 @@ is the file descriptor to read from.
 Field
 .I flags
 is the bit mask of multiple boolean options.
-.SS Buffer Values
+.SS Buffer values
 A
 .I buffer
 is an array of
@@ -110,6 +108,11 @@ or
 .BR CTLSEQS_NOMEM ,
 the length of the entire string followed by the string itself will be stored into the buffer.
 .SS Flags
+Flags are boolean switches which can be combined as a bitmask for the
+.I flags
+option.
+.PP
+Currently supported flags:
 .TP
 .B CTLSEQS_READER_NO_POLL
 In a
