@@ -43,5 +43,11 @@ AC_TYPE_SSIZE_T
 # Checks for library functions.
 AC_CHECK_FUNCS([dprintf memset strtoul])
 
+# Specify libtool library version.
+m4_define([CTLSEQS_LT_CURRENT], [0])
+m4_define([CTLSEQS_LT_REVISION], [0])
+m4_define([CTLSEQS_LT_AGE], [0])
+AC_SUBST([CTLSEQS_LT_VERSION], [CTLSEQS_LT_CURRENT:CTLSEQS_LT_REVISION:CTLSEQS_LT_AGE])
+
 AC_CONFIG_FILES([Makefile man/Makefile src/Makefile tests/Makefile examples/Makefile])
 AC_OUTPUT

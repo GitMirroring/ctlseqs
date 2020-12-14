@@ -17,5 +17,6 @@
 
 lib_LTLIBRARIES       = libctlseqs.la
 libctlseqs_la_SOURCES = ctlseqs.c
+libctlseqs_la_LDFLAGS = -version-info ${CTLSEQS_LT_VERSION}
 
 include_HEADERS       = ctlseqs.h

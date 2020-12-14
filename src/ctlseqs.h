@@ -22,6 +22,12 @@
 #ifndef CTLSEQS_H_
 #define CTLSEQS_H_
 
+#define CTLSEQS_VERSION_MAJOR  0x00
+#define CTLSEQS_VERSION_MINOR  0x01
+#define CTLSEQS_VERSION_PATCH  0x00
+#define CTLSEQS_VERSION_ID     0x000100
+#define CTLSEQS_VERSION_STRING "0.1.0"
+
 #define CTLSEQS_ESC "\x1b"  // Escape
 
 /* C0(7-bit) Control Characters */
