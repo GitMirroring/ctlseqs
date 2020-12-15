@@ -359,6 +359,8 @@ main(int argc, char **argv)
         return 1;
     }
     struct termios new_termios = old_termios;
+    new_termios.c_cc[VMIN] = 0;
+    new_termios.c_cc[VTIME] = 0;
     new_termios.c_lflag &= ~(ICANON | ISIG | ECHO);
     if (tcsetattr(STDIN_FILENO, TCSANOW, &new_termios) != 0) {
         print_error(&ctx, "failed to set terminal attributes");

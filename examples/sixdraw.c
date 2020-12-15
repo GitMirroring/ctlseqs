@@ -193,12 +193,13 @@ sixdraw_prepare(struct sixdraw_ctx *ctx)
     }
 
     // Set terminal to noncanonical mode
-    struct termios termios;
     if (tcgetattr(ctx->in_fd, &ctx->termios) != 0) {
         sixdraw_print_error(ctx, "failed to get terminal attributes");
         return false;
     }
-    termios = ctx->termios;
+    struct termios termios = ctx->termios;
+    termios.c_cc[VMIN] = 0;
+    termios.c_cc[VTIME] = 0;
     termios.c_lflag &= ~(ICANON | ISIG | ECHO);
     if (tcsetattr(ctx->in_fd, TCSANOW, &termios) != 0) {
         sixdraw_print_error(ctx, "failed to get terminal attributes");

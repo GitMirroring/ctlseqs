@@ -9,7 +9,8 @@
 # IDE & plugins
 .idea/
 .vscode/
-.ccls*
+.ccls-cache/
+.ccls
 
 # OSX stuff
 .DS_Store

@@ -7,6 +7,6 @@
 # 
 
 # Attributes for GitHub Linguist
-*.h linguist-language=c
+*.h          linguist-language=c
 configure.ac linguist-detectable=false
-Makefile.am linguist-detectable=false
+Makefile.am  linguist-detectable=false

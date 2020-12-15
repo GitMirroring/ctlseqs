@@ -521,13 +521,11 @@ ctlseqs_read(struct ctlseqs_reader *reader, struct ctlseqs_matcher const *matche
 void
 ctlseqs_purge(struct ctlseqs_reader *reader, size_t nbytes)
 {
-    size_t bufsize = reader->buf_end - reader->buf_start;
-    nbytes = nbytes > bufsize ? bufsize : nbytes;
-    if (nbytes == 0) {
+    if (CTLSEQS_UNLIKELY(nbytes == 0)) {
         return;
     }
     reader->buf_start += nbytes;
-    if (reader->buf_start == reader->buf_end) {
+    if (reader->buf_start >= reader->buf_end) {
         reader->buf_start = 0;
         reader->buf_end = 0;
     }
