@@ -86,7 +86,9 @@ print_generic_seq(char const *header, union ctlseqs_value *buffer)
     printf("%s %zu", header, length);
     for (size_t idx = 0; idx < length; ++idx) {
         char ch = seq[idx];
-        if (isprint(ch)) {
+        if (ch == ' ') {
+            printf(" SP");
+        } if (isprint(ch)) {
             printf(" %c", ch);
         } else if (ch == 0x1b) {
             printf(" ESC");
@@ -102,7 +104,7 @@ print_matching_seq(struct tcsgrep_sequence *seq, union ctlseqs_value *buffer)
 {
     printf("OK %s", seq->name);
     for (int idx = 0; idx < 8; ++idx) {
-        char placeholder = seq->pattern[idx];
+        char placeholder = seq->args[idx];
         switch (placeholder) {
             case 0x0e:  // CTLSEQS_PH_NUM
                 printf(" %lu", buffer[idx].num);
