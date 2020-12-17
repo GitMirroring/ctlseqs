@@ -17,7 +17,7 @@ ctlseqs - helper library for terminal control sequences
 
 The ctlseqs library provides C API for manipulating terminal emulators with control sequences.
 
-Ctlseqs is free software. you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+ctlseqs is free software. you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 
 # Getting Started
 
