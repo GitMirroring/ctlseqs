@@ -287,7 +287,7 @@
 // XTGETTCAP response message
 #define CTLSEQS_RESP_XTGETTCAP(n, s)            CTLSEQS_DCS n "+r" s CTLSEQS_ST
 // Primary DA response message
-#define CTLSEQS_RESP_PRIMARY_DA(ns)             CTLSEQS_CSI ns "c"
+#define CTLSEQS_RESP_PRIMARY_DA(ns)             CTLSEQS_CSI "?" ns "c"
 // Secondary DA response message
 #define CTLSEQS_RESP_SECONDARY_DA(n1, n2, n3)   CTLSEQS_CSI ">" n1 ";" n2 ";" n3 "c"
 // DECLRP response message
