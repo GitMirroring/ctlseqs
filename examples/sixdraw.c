@@ -43,7 +43,7 @@
 
 struct sixdraw_ctx {
     struct termios          termios;
-    union ctlseqs_value     buffer[10];
+    union ctlseqs_value     buffer[64];
     char const             *prog_name;
     struct ctlseqs_matcher *matcher;
     struct ctlseqs_reader  *reader;
@@ -111,7 +111,6 @@ sixdraw_get_winsize(struct sixdraw_ctx *ctx)
     ctx->cols = ws.ws_col;
     ctx->ch_width = ws.ws_xpixel / ws.ws_col;
     ctx->ch_height = ws.ws_ypixel / ws.ws_row;
-    dprintf(ctx->out_fd, "%d %d \n%d %d %d %d\n", ws.ws_xpixel, ws.ws_ypixel, ctx->rows, ctx->cols, ctx->ch_width, ctx->ch_height);
     return true;
 }
 
@@ -125,7 +124,7 @@ sixdraw_init(struct sixdraw_ctx *ctx, int argc, char **argv)
         .timeout   = SIXDRAW_DEFAULT_TIMEOUT_MILLIS,
     };
 
-    // Process command line arguments
+    // Process command line arguments.
     int opt;
     while (-1 != (opt = getopt(argc, argv, "t:"))) {
         switch (opt) {
@@ -138,7 +137,7 @@ sixdraw_init(struct sixdraw_ctx *ctx, int argc, char **argv)
         }
     }
 
-    // Initialize control sequence matcher
+    // Initialize control sequence matcher.
     ctx->matcher = ctlseqs_matcher_init();
     if (ctx->matcher == NULL) {
         sixdraw_print_error(ctx, "failed to initialize matcher");
@@ -157,7 +156,7 @@ sixdraw_init(struct sixdraw_ctx *ctx, int argc, char **argv)
         return false;
     }
 
-    // Initialize control sequence reader
+    // Initialize control sequence reader.
     ctx->reader = ctlseqs_reader_init();
     if (ctx->reader == NULL) {
         sixdraw_print_error(ctx, "failed to initialize reader");
@@ -166,14 +165,14 @@ sixdraw_init(struct sixdraw_ctx *ctx, int argc, char **argv)
     struct ctlseqs_reader_options reader_options = {
         .buffer = ctx->buffer,
         .fd     = ctx->in_fd,
-        .maxlen = 32,
+        .maxlen = 4096,
     };
     if (ctlseqs_reader_config(ctx->reader, &reader_options) != CTLSEQS_OK) {
         sixdraw_print_error(ctx, "failed to set reader options");
         return false;
     }
 
-    // Block SIGWINCH
+    // Block SIGWINCH.
     sigset_t sigset;
     sigemptyset(&sigset);
     sigaddset(&sigset, SIGWINCH);
@@ -186,13 +185,13 @@ sixdraw_init(struct sixdraw_ctx *ctx, int argc, char **argv)
 static bool
 sixdraw_prepare(struct sixdraw_ctx *ctx)
 {
-    // Check whether we're running on a terminal
+    // Check whether we're running on a terminal.
     if (!isatty(ctx->in_fd) || !isatty(ctx->out_fd)) {
         sixdraw_print_error(ctx, "this program can only run in a terminal");
         return false;
     }
 
-    // Set terminal to noncanonical mode
+    // Set terminal to noncanonical mode.
     if (tcgetattr(ctx->in_fd, &ctx->termios) != 0) {
         sixdraw_print_error(ctx, "failed to get terminal attributes");
         return false;
@@ -202,12 +201,12 @@ sixdraw_prepare(struct sixdraw_ctx *ctx)
     termios.c_cc[VTIME] = 0;
     termios.c_lflag &= ~(ICANON | ISIG | ECHO);
     if (tcsetattr(ctx->in_fd, TCSANOW, &termios) != 0) {
-        sixdraw_print_error(ctx, "failed to get terminal attributes");
+        sixdraw_print_error(ctx, "failed to set terminal attributes");
         return false;
     }
     ctx->has_termios = true;
 
-    // Set STDIN flags to non-blocking
+    // Set STDIN flags to nonblocking.
     int flags = fcntl(ctx->in_fd, F_GETFL);
     if (flags == -1) {
         sixdraw_print_error(ctx, "failed to get file status flags");
@@ -218,18 +217,20 @@ sixdraw_prepare(struct sixdraw_ctx *ctx)
         return false;
     }
 
-    // Get initial terminal window size
+    // Get initial terminal window size.
     if (!sixdraw_get_winsize(ctx)) {
         sixdraw_print_error(ctx, "failed to get terminal window size");
         return false;
     }
-    return true;
 
-    // Check terminal support for sixel graphics and DEC locator
+    // Check terminal support for sixel graphics and DEC locator.
     dprintf(ctx->out_fd, CTLSEQS_PRIMARY_DA());
-    ssize_t result = ctlseqs_read(ctx->reader, ctx->matcher, 500);
+    ssize_t result;
+    do {
+        result = ctlseqs_read(ctx->reader, ctx->matcher, ctx->timeout);
+    } while (result == CTLSEQS_PARTIAL);
     if (result != 0) {
-        sixdraw_print_error(ctx, "failed to get terminal attributes");
+        sixdraw_print_error(ctx, "failed to get terminal features");
         return false;
     }
     bool has_sixel = false;
@@ -251,9 +252,11 @@ sixdraw_prepare(struct sixdraw_ctx *ctx)
         return false;
     }
 
-    // Get current cursor status
+    // Get current cursor status.
     dprintf(ctx->out_fd, CTLSEQS_DECRQM("25"));
-    result = ctlseqs_read(ctx->reader, ctx->matcher, ctx->timeout);
+    do {
+        result = ctlseqs_read(ctx->reader, ctx->matcher, ctx->timeout);
+    } while (result == CTLSEQS_PARTIAL);
     if (result != 1) {
         sixdraw_print_error(ctx, "failed to get cursor status");
         return false;

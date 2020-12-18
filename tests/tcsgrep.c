@@ -17,7 +17,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include "ctlseqs.h"
+#ifdef HAVE_CONFIG_H
+#  include "config.h"
+#endif  // HAVE_CONFIG_H
 
 #include <ctype.h>
 #include <errno.h>
@@ -28,6 +30,8 @@
 #include <fcntl.h>
 #include <termios.h>
 #include <unistd.h>
+
+#include <ctlseqs.h>
 
 #define TCSGREP_NINTH_ARG_(a1, a2, a3, a4, a5, a6, a7, a8, a9, ...) a9
 #define TCSGREP_COUNT_ARGS_(...) TCSGREP_NINTH_ARG_(__VA_ARGS__, 8, 7, 6, 5, 4, 3, 2, 1, 0)
@@ -58,6 +62,8 @@ struct tcsgrep_ctx {
     char const *prog_name;
     int         timeout;
     int         limit;
+    bool        purge_long_seqs;
+    bool        verbose;
 };
 
 static inline void
@@ -79,7 +85,7 @@ parse_int(char const *str, int *dest)
 }
 
 static void
-print_generic_seq(char const *header, union ctlseqs_value *buffer)
+print_generic_seq(char const *header, union ctlseqs_value *buffer, bool newline)
 {
     size_t length = buffer[0].num;
     char const *seq = buffer[1].str;
@@ -96,13 +102,21 @@ print_generic_seq(char const *header, union ctlseqs_value *buffer)
             printf(" \\x%02x", ch);
         }
     }
-    printf("\n");
+    if (newline) {
+        printf("\n");
+    }
 }
 
 static void
-print_matching_seq(struct tcsgrep_sequence *seq, union ctlseqs_value *buffer)
+print_matching_seq(struct tcsgrep_sequence *seq, union ctlseqs_value *buffer, bool verbose)
 {
-    printf("OK %s", seq->name);
+    if (verbose) {
+        print_generic_seq("OK", buffer, false);
+        buffer += 2;
+    } else {
+        printf("OK");
+    }
+    printf(" %s", seq->name);
     for (int idx = 0; idx < 8; ++idx) {
         char placeholder = seq->args[idx];
         switch (placeholder) {
@@ -126,13 +140,15 @@ int
 main(int argc, char **argv)
 {
     struct tcsgrep_ctx ctx = {
-        .prog_name = argv[0],
-        .timeout = -1,
-        .limit = 4096,
+        .prog_name       = argv[0],
+        .timeout         = -1,
+        .limit           = 4096,
+        .purge_long_seqs = false,
+        .verbose         = false,
     };
 
     int opt;
-    while (-1 != (opt = getopt(argc, argv, "t:l:"))) {
+    while (-1 != (opt = getopt(argc, argv, "t:l:pv"))) {
         switch (opt) {
             case 't':
                 if (!parse_int(optarg, &ctx.timeout)) {
@@ -145,6 +161,12 @@ main(int argc, char **argv)
                     print_error(&ctx, "invalid limit option");
                     return 1;
                 }
+                break;
+            case 'p':
+                ctx.purge_long_seqs = true;
+                break;
+            case 'v':
+                ctx.verbose = true;
                 break;
             case '?':
             default:
@@ -183,7 +205,7 @@ main(int argc, char **argv)
         TCSGREP_DEFSEQ_NOARGS(DECKPAM),
         TCSGREP_DEFSEQ_NOARGS(DECKPNM),
         TCSGREP_DEFSEQ_NOARGS(RIS),
-        TCSGREP_DEFSEQ(DECUDK, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUMS),
+        TCSGREP_DEFSEQ(DECUDK, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_STR),
         TCSGREP_DEFSEQ(DECRQSS, CTLSEQS_PH_STR),
         TCSGREP_DEFSEQ(DECRSPS, CTLSEQS_PH_NUM, CTLSEQS_PH_STR),
         TCSGREP_DEFSEQ(XTGETXRES, CTLSEQS_PH_STR),
@@ -340,11 +362,12 @@ main(int argc, char **argv)
     if (reader == NULL) {
         print_error(&ctx, "failed to initialize reader");
     }
-    union ctlseqs_value buffer[16];
+    static union ctlseqs_value buffer[4096];
     struct ctlseqs_reader_options reader_options = {
         .fd = STDIN_FILENO,
         .maxlen = ctx.limit,
-        .buffer = buffer
+        .buffer = buffer,
+        .flags  = ctx.verbose ? CTLSEQS_READER_SAVE_MATCHED_SEQS : 0,
     };
     if (ctlseqs_reader_config(reader, &reader_options) != CTLSEQS_OK) {
         print_error(&ctx, "reader setopt failed");
@@ -373,17 +396,14 @@ main(int argc, char **argv)
     while (true) {
         ssize_t result = ctlseqs_read(reader, matcher, ctx.timeout);
         switch (result) {
-            case CTLSEQS_NOMEM:
-                print_error(&ctx, "failed to allocate memory");
-                status = 1;
-                goto terminate;
             case CTLSEQS_ERROR:
                 print_error(&ctx, "unexpected error");
                 status = 1;
                 goto terminate;
             case CTLSEQS_TIMEOUT:
                 printf("TIMEOUT\n");
-                break;
+                status = 1;
+                goto terminate;
             case CTLSEQS_INTR:
                 printf("INTR\n");
                 break;
@@ -391,19 +411,30 @@ main(int argc, char **argv)
                 printf("EOF\n");
                 break;
             case CTLSEQS_PARTIAL:
-                print_generic_seq("PARTIAL", buffer);
+                if (ctx.verbose) {
+                    print_generic_seq("PARTIAL", buffer, true);
+                }
                 break;
             case CTLSEQS_NOMATCH:
-                print_generic_seq("NOMATCH", buffer);
+                print_generic_seq("NOMATCH", buffer, true);
                 break;
+            case CTLSEQS_NOMEM:
+                print_generic_seq("NOMEM", buffer, true);
+                if (ctx.purge_long_seqs) {
+                    ctlseqs_purge(reader, buffer[0].num);
+                    break;
+                } else {
+                    status = 1;
+                    goto terminate;
+                }
             case CTLSEQS_NOSEQ:
-                print_generic_seq("NOSEQ", buffer);
+                print_generic_seq("NOSEQ", buffer, true);
                 if (buffer[1].str[0] == 0x03) {
                     goto terminate;
                 }
                 break;
             default:
-                print_matching_seq(&seqs[result], buffer);
+                print_matching_seq(&seqs[result], buffer, ctx.verbose);
                 break;
         }
     }
