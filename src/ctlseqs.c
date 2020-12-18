@@ -142,6 +142,7 @@ struct ctlseqs_reader {
     size_t               last_idx;
     enum ctlseqs_state   state;
     bool                 no_poll;
+    bool                 save_matched;
 };
 
 CTLSEQS_HOT static inline int
@@ -282,7 +283,7 @@ ctlseqs_match_pattern(struct ctlseqs_reader *reader, struct ctlseqs_matcher cons
     struct ctlseqs_match_ctx match_ctx = {
         .node   = matcher == NULL ? &empty_node : &matcher->root,
         .rbuf   = reader->rbuf + reader->buf_start + 1,
-        .result = reader->buffer,
+        .result = reader->buffer + (reader->save_matched ? 2 : 0),
     };
     ssize_t match_stack_top = -1;
     while (true) {
@@ -348,7 +349,7 @@ ctlseqs_match(struct ctlseqs_reader *reader, struct ctlseqs_matcher const *match
             break;
         }
     }
-    if (retval < 0) {
+    if (retval < 0 || reader->save_matched) {
         reader->buffer[0].num = idx;
         reader->buffer[1].str = buf;
     }
@@ -496,6 +497,7 @@ ctlseqs_reader_config(struct ctlseqs_reader *reader, struct ctlseqs_reader_optio
     reader->buffer = options->buffer;
     reader->pollfd.fd = options->fd;
     reader->no_poll = options->flags & CTLSEQS_READER_NO_POLL;
+    reader->save_matched = options->flags & CTLSEQS_READER_SAVE_MATCHED_SEQS;
     return CTLSEQS_OK;
 }
 

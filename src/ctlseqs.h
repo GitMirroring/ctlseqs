@@ -345,7 +345,7 @@
 /* Placeholders */
 
 #define CTLSEQS_PH_NUM       "\x0e"  // CSI Parameter Bytes, numbers only
-#define CTLSEQS_PH_NUMS      "\x0f"  // CSI Parameter Bytes, multiple numbers separated by semicolon    
+#define CTLSEQS_PH_NUMS      "\x0f"  // CSI Parameter Bytes, multiple numbers separated by semicolon
 #define CTLSEQS_PH_STR       "\x10"  // String, printable characters only
 #define CTLSEQS_PH_CMDSTR    "\x11"  // Command String
 #define CTLSEQS_PH_CSI_PARAM "\x12"  // CSI Parameter Bytes
@@ -355,7 +355,8 @@
 
 /* Reader option flags */
 
-#define CTLSEQS_READER_NO_POLL (1 << 0)  // Do not poll() before read()
+#define CTLSEQS_READER_NO_POLL            (1 << 0)  // Do not poll() before read()
+#define CTLSEQS_READER_SAVE_MATCHED_SEQS  (1 << 1)  // Save successfully matched sequence to buffer
 
 /* Function return status codes */
 

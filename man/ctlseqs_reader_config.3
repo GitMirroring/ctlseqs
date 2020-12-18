@@ -107,6 +107,9 @@ call returns
 or
 .BR CTLSEQS_NOMEM ,
 the length of the entire string followed by the string itself will be stored into the buffer.
+The same is true for a successful match when option
+.B CTLSEQS_READER_SAVE_MATCHED_SEQS
+is enabled, inserting these two values before the extracted ones.
 .SS Flags
 Flags are boolean switches which can be combined as a bitmask for the
 .I flags
@@ -124,6 +127,11 @@ before
 You may want this option enabled if
 .I fd
 is maintained in an event loop.
+.TP
+.B CTLSEQS_READER_SAVE_MATCHED_SEQS
+When a sequence is successfully matched against a pattern during
+.BR ctlseqs_read (),
+save the original sequence to buffer alongside the extracted values.
 .
 .SH RETURN VALUE
 .TP
