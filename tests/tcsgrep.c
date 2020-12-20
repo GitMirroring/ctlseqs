@@ -440,6 +440,9 @@ main(int argc, char **argv)
     }
 
     terminate:
+    free(patterns);
+    ctlseqs_matcher_free(matcher);
+    ctlseqs_reader_free(reader);
     tcsetattr(STDIN_FILENO, TCSANOW, &old_termios);
     return status;
 }
