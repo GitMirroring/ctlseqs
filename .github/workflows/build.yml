@@ -6,7 +6,7 @@
 # this notice are preserved. This file is offered as-is, without any warranty.
 # 
 
-name: build-ctlseqs
+name: build
 
 on: push
 
@@ -27,7 +27,7 @@ jobs:
         run: |
           sudo apt update -qq
           sudo apt install -qq ${packages}
-      - name: Install dependencies (homebrew)
+      - name: Install dependencies (Homebrew)
         if: ${{ matrix.os == 'macos-latest' }}
         run: |
           brew update
@@ -40,5 +40,3 @@ jobs:
         run: make
       - name: Run tests
         run: make check
-      - name: Install
-        run: make install
