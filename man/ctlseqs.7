@@ -23,10 +23,9 @@ Or perhaps, when implementing one's own terminal emulator.
 .PP
 Writing escape sequences is pretty straightforward, but reading and processing them could be tricky, and not trivial to implement.
 .SS The ctlseqs library
-The ctlseqs library tries to make your life easier when dealing with raw escape sequences.
 There are three major concepts in the library, the reader, the matcher, and the helper macros.
 .PP
-The reader is responsible to read arbitrary data from a file descriptor, buffer it, and check whether it (or part of it) is a valid terminal control sequence.
+The reader reads arbitrary data from a file descriptor, buffer it, and check whether it (or part of it) is a valid terminal control sequence.
 .PP
 The matcher is configured with patterns describing a terminal control sequence.
 After a sequence is successfully read, it can be matched against the patterns, and according to which, values can be extracted.
@@ -42,23 +41,22 @@ header.
 .SH NOTES
 C1 (8-bit) control characters are not supported.
 .
-.SH SEE ALSO
-.BR terminfo (5),
-.BR ncurses (3X)
-.PP
-.BR ctlseqs_matcher_init (3),
-.BR ctlseqs_matcher_config (3),
-.BR ctlseqs_matcher_free (3)
-.PP
-.BR ctlseqs_reader_init (3),
-.BR ctlseqs_reader_config (3),
-.BR ctlseqs_reader_free (3)
-.PP
-.BR ctlseqs_read (3)
-.BR ctlseqs_purge (3)
-.
 .SH COPYRIGHT
 Copyright (c)  2020  CismonX <admin@cismon.net>
 .PP
 Copying and distribution of this file, with or without modification, are permitted in any medium without royalty, provided the copyright notice and this notice are preserved.
 This file is offered as-is, without any warranty.
+.
+.SH SEE ALSO
+.ad l
+.nh
+.BR ctlseqs_matcher_config (3),
+.BR ctlseqs_matcher_init (3),
+.BR ctlseqs_matcher_free (3),
+.BR ctlseqs_purge (3),
+.BR ctlseqs_read (3),
+.BR ctlseqs_reader_config (3),
+.BR ctlseqs_reader_init (3),
+.BR ctlseqs_reader_free (3),
+.BR ncurses (3X),
+.BR terminfo (5)
