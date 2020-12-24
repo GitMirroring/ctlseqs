@@ -406,6 +406,9 @@ ctlseqs_matcher_config(struct ctlseqs_matcher *matcher, struct ctlseqs_matcher_o
 void
 ctlseqs_matcher_free(struct ctlseqs_matcher *matcher);
 
+ssize_t
+ctlseqs_match(struct ctlseqs_matcher const *matcher, char const *seq, size_t seq_len, union ctlseqs_value *result);
+
 struct ctlseqs_reader *
 ctlseqs_reader_init();
 
