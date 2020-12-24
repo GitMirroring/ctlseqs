@@ -147,7 +147,7 @@ struct ctlseqs_matcher {
 };
 
 struct ctlseqs_reader {
-    union ctlseqs_value *buffer;
+    union ctlseqs_value *result;
     size_t               readlen;
     struct pollfd        pollfd;
     char                *rbuf;
@@ -380,7 +380,7 @@ ctlseqs_reader_match(struct ctlseqs_reader *reader, struct ctlseqs_matcher const
         .seq      = reader->rbuf + reader->buf_start,
         .seq_len  = reader->buf_end - reader->buf_start,
         .offset   = reader->last_idx,
-        .result   = reader->buffer,
+        .result   = reader->result,
         .state    = reader->state,
         .save_seq = reader->save_matched,
     };
@@ -544,7 +544,7 @@ ctlseqs_reader_config(struct ctlseqs_reader *reader, struct ctlseqs_reader_optio
             reader->buf_end = reader->readlen;
         }
     }
-    reader->buffer = options->buffer;
+    reader->result = options->result;
     reader->pollfd.fd = options->fd;
     reader->no_poll = options->flags & CTLSEQS_READER_NO_POLL;
     reader->save_matched = options->flags & CTLSEQS_READER_SAVE_MATCHED_SEQS;

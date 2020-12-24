@@ -49,7 +49,7 @@
 
 struct sixdraw_ctx {
     struct termios          termios;
-    union ctlseqs_value     buffer[64];
+    union ctlseqs_value     result[64];
     char const             *prog_name;
     struct ctlseqs_matcher *matcher;
     struct ctlseqs_reader  *reader;
@@ -141,17 +141,17 @@ sixdraw_get_winsize(struct sixdraw_ctx *ctx)
 static bool
 sixdraw_decrqm(struct sixdraw_ctx *ctx, unsigned mode_id, char const *name)
 {
-    ssize_t result;
-    union ctlseqs_value *buffer = ctx->buffer;
+    ssize_t retval;
+    union ctlseqs_value *result = ctx->result;
     dprintf(ctx->out_fd, CTLSEQS_DECRQM("%u"), mode_id);
     do {
-        result = ctlseqs_read(ctx->reader, ctx->matcher, ctx->timeout);
-    } while (result == CTLSEQS_PARTIAL);
-    if (result != 1) {
+        retval = ctlseqs_read(ctx->reader, ctx->matcher, ctx->timeout);
+    } while (retval == CTLSEQS_PARTIAL);
+    if (retval != 1) {
         sixdraw_print_error(ctx, "failed to get %s status", name);
         return false;
     }
-    if (buffer[0].num != mode_id || (buffer[1].num != SIXDRAW_DECRQM_SET && buffer[1].num != SIXDRAW_DECRQM_RST)) {
+    if (result[0].num != mode_id || (result[1].num != SIXDRAW_DECRQM_SET && result[1].num != SIXDRAW_DECRQM_RST)) {
         sixdraw_print_error(ctx, "%s status not recognizable", name);
         return false;
     }
@@ -207,7 +207,7 @@ sixdraw_init(struct sixdraw_ctx *ctx, int argc, char **argv)
         return false;
     }
     struct ctlseqs_reader_options reader_options = {
-        .buffer = ctx->buffer,
+        .result = ctx->result,
         .fd     = ctx->in_fd,
         .maxlen = 4096,
     };
@@ -268,21 +268,21 @@ sixdraw_prepare(struct sixdraw_ctx *ctx)
 
     // Check terminal support for sixel graphics and DEC locator.
     dprintf(ctx->out_fd, CTLSEQS_PRIMARY_DA());
-    ssize_t result;
+    ssize_t retval;
     do {
-        result = ctlseqs_read(ctx->reader, ctx->matcher, ctx->timeout);
-    } while (result == CTLSEQS_PARTIAL);
-    if (result != 0) {
+        retval = ctlseqs_read(ctx->reader, ctx->matcher, ctx->timeout);
+    } while (retval == CTLSEQS_PARTIAL);
+    if (retval != 0) {
         sixdraw_print_error(ctx, "failed to get terminal features");
         return false;
     }
     bool has_sixel = false;
     bool has_dec_locator = false;
-    union ctlseqs_value *buffer = ctx->buffer;
-    for (size_t i = 1; i <= buffer[0].num; ++i) {
-        if (buffer[i].num == 4) {
+    union ctlseqs_value *result = ctx->result;
+    for (size_t i = 1; i <= result[0].num; ++i) {
+        if (result[i].num == 4) {
             has_sixel = true;
-        } else if (buffer[i].num == 29) {
+        } else if (result[i].num == 29) {
             has_dec_locator = true;
         }
     }
@@ -299,7 +299,7 @@ sixdraw_prepare(struct sixdraw_ctx *ctx)
     if (!sixdraw_decrqm(ctx, SIXDRAW_DECTCEM, "cursor")) {
         return false;
     }
-    ctx->show_cursor = buffer[1].num == SIXDRAW_DECRQM_SET;
+    ctx->show_cursor = result[1].num == SIXDRAW_DECRQM_SET;
 
     // Hide cursor.
     if (ctx->show_cursor) {
@@ -310,7 +310,7 @@ sixdraw_prepare(struct sixdraw_ctx *ctx)
     if (!sixdraw_decrqm(ctx, SIXDRAW_ALT_SCRBUF, "screen buffer")) {
         return false;
     }
-    ctx->normal_scrbuf = buffer[1].num == SIXDRAW_DECRQM_RST;
+    ctx->normal_scrbuf = result[1].num == SIXDRAW_DECRQM_RST;
 
     // Switch to alternate screen buffer.
     if (ctx->normal_scrbuf) {

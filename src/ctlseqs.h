@@ -380,7 +380,7 @@ struct ctlseqs_matcher_options {
 };
 
 struct ctlseqs_reader_options {
-    union ctlseqs_value *buffer;
+    union ctlseqs_value *result;
     size_t               maxlen;
     int                  fd;
     unsigned             flags;

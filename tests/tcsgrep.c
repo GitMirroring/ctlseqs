@@ -85,10 +85,10 @@ parse_int(char const *str, int *dest)
 }
 
 static void
-print_generic_seq(char const *header, union ctlseqs_value *buffer, bool newline)
+print_generic_seq(char const *header, union ctlseqs_value *result, bool newline)
 {
-    size_t length = buffer[0].num;
-    char const *seq = buffer[1].str;
+    size_t length = result[0].num;
+    char const *seq = result[1].str;
     printf("%s %zu", header, length);
     for (size_t idx = 0; idx < length; ++idx) {
         char ch = seq[idx];
@@ -108,11 +108,11 @@ print_generic_seq(char const *header, union ctlseqs_value *buffer, bool newline)
 }
 
 static void
-print_matching_seq(struct tcsgrep_sequence *seq, union ctlseqs_value *buffer, bool verbose)
+print_matching_seq(struct tcsgrep_sequence *seq, union ctlseqs_value *result, bool verbose)
 {
     if (verbose) {
-        print_generic_seq("OK", buffer, false);
-        buffer += 2;
+        print_generic_seq("OK", result, false);
+        result += 2;
     } else {
         printf("OK");
     }
@@ -121,14 +121,14 @@ print_matching_seq(struct tcsgrep_sequence *seq, union ctlseqs_value *buffer, bo
         char placeholder = seq->args[idx];
         switch (placeholder) {
             case 0x0e:  // CTLSEQS_PH_NUM
-                printf(" %lu", buffer[idx].num);
+                printf(" %lu", result[idx].num);
                 break;
             case 0x10:  // CTLSEQS_PH_STR
-                printf(" %.*s", (int)buffer[idx].num, buffer[idx + 1].str);
+                printf(" %.*s", (int)result[idx].num, result[idx + 1].str);
                 break;
             case 0x0f:  // CTLSEQS_PH_NUMS
-                for (size_t i = 1; i <= buffer[idx].num; ++i) {
-                    printf(" %lu", buffer[idx + i].num);
+                for (size_t i = 1; i <= result[idx].num; ++i) {
+                    printf(" %lu", result[idx + i].num);
                 }
                 break;
         }
@@ -362,11 +362,11 @@ main(int argc, char **argv)
     if (reader == NULL) {
         print_error(&ctx, "failed to initialize reader");
     }
-    static union ctlseqs_value buffer[4096];
+    static union ctlseqs_value result[4096];
     struct ctlseqs_reader_options reader_options = {
-        .fd = STDIN_FILENO,
+        .fd     = STDIN_FILENO,
         .maxlen = ctx.limit,
-        .buffer = buffer,
+        .result = result,
         .flags  = ctx.verbose ? CTLSEQS_READER_SAVE_MATCHED_SEQS : 0,
     };
     if (ctlseqs_reader_config(reader, &reader_options) != CTLSEQS_OK) {
@@ -394,8 +394,8 @@ main(int argc, char **argv)
 
     int status = 0;
     while (true) {
-        ssize_t result = ctlseqs_read(reader, matcher, ctx.timeout);
-        switch (result) {
+        ssize_t retval = ctlseqs_read(reader, matcher, ctx.timeout);
+        switch (retval) {
             case CTLSEQS_ERROR:
                 print_error(&ctx, "unexpected error");
                 status = 1;
@@ -412,29 +412,29 @@ main(int argc, char **argv)
                 break;
             case CTLSEQS_PARTIAL:
                 if (ctx.verbose) {
-                    print_generic_seq("PARTIAL", buffer, true);
+                    print_generic_seq("PARTIAL", result, true);
                 }
                 break;
             case CTLSEQS_NOMATCH:
-                print_generic_seq("NOMATCH", buffer, true);
+                print_generic_seq("NOMATCH", result, true);
                 break;
             case CTLSEQS_NOMEM:
-                print_generic_seq("NOMEM", buffer, true);
+                print_generic_seq("NOMEM", result, true);
                 if (ctx.purge_long_seqs) {
-                    ctlseqs_purge(reader, buffer[0].num);
+                    ctlseqs_purge(reader, result[0].num);
                     break;
                 } else {
                     status = 1;
                     goto terminate;
                 }
             case CTLSEQS_NOSEQ:
-                print_generic_seq("NOSEQ", buffer, true);
-                if (buffer[1].str[0] == 0x03) {
+                print_generic_seq("NOSEQ", result, true);
+                if (result[1].str[0] == 0x03) {
                     goto terminate;
                 }
                 break;
             default:
-                print_matching_seq(&seqs[result], buffer, ctx.verbose);
+                print_matching_seq(&seqs[retval], result, ctx.verbose);
                 break;
         }
     }
