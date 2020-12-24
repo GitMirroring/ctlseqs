@@ -9,6 +9,7 @@
 dist_man3_MANS = \
     ctlseqs_matcher_init.3 \
     ctlseqs_matcher_config.3 \
+    ctlseqs_match.3 \
     ctlseqs_matcher_free.3 \
     ctlseqs_reader_init.3 \
     ctlseqs_reader_config.3 \
