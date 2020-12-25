@@ -388,6 +388,7 @@ struct ctlseqs_reader_options {
 
 union ctlseqs_value {
     char const    *str;
+    size_t         len;
     unsigned long  num;
 };
 

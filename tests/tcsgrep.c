@@ -87,7 +87,7 @@ parse_int(char const *str, int *dest)
 static void
 print_generic_seq(char const *header, union ctlseqs_value *result, bool newline)
 {
-    size_t length = result[0].num;
+    size_t length = result[0].len;
     char const *seq = result[1].str;
     printf("%s %zu", header, length);
     for (size_t idx = 0; idx < length; ++idx) {
@@ -124,10 +124,10 @@ print_matching_seq(struct tcsgrep_sequence *seq, union ctlseqs_value *result, bo
                 printf(" %lu", result[idx].num);
                 break;
             case 0x10:  // CTLSEQS_PH_STR
-                printf(" %.*s", (int)result[idx].num, result[idx + 1].str);
+                printf(" %.*s", (int)result[idx].len, result[idx + 1].str);
                 break;
             case 0x0f:  // CTLSEQS_PH_NUMS
-                for (size_t i = 1; i <= result[idx].num; ++i) {
+                for (size_t i = 1; i <= result[idx].len; ++i) {
                     printf(" %lu", result[idx + i].num);
                 }
                 break;
@@ -421,7 +421,7 @@ main(int argc, char **argv)
             case CTLSEQS_NOMEM:
                 print_generic_seq("NOMEM", result, true);
                 if (ctx.purge_long_seqs) {
-                    ctlseqs_purge(reader, result[0].num);
+                    ctlseqs_purge(reader, result[0].len);
                     break;
                 } else {
                     status = 1;

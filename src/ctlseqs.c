@@ -74,7 +74,7 @@
             break;                      \
         }                               \
     }                                   \
-    buf_val[0].num = cnt;               \
+    buf_val[0].len = cnt;               \
     buf_val[1].str = seq;               \
     *buf += 2;                          \
     return seq + cnt
@@ -250,7 +250,8 @@ ctlseqs_state_transition(enum ctlseqs_state state, char ch)
 CTLSEQS_HOT static char const *
 ctlseqs_fetch_value(char const *seq, int type, union ctlseqs_value **buf)
 {
-    unsigned long cnt, num;
+    size_t cnt;
+    unsigned long num;
     char *endptr = NULL;
     union ctlseqs_value *buf_val = *buf;
     switch (type) {
@@ -269,7 +270,7 @@ ctlseqs_fetch_value(char const *seq, int type, union ctlseqs_value **buf)
                 }
                 seq = endptr + 1;
             }
-            buf_val[0].num = cnt;
+            buf_val[0].len = cnt;
             *buf += cnt + 1;
             return endptr;
         case ctlseqs_ph_str:
@@ -365,7 +366,7 @@ ctlseqs_do_match(struct ctlseqs_matcher const *matcher, struct ctlseqs_match_arg
         }
     }
     if (retval < 0 || args->save_seq) {
-        args->result[0].num = idx;
+        args->result[0].len = idx;
         args->result[1].str = seq;
     }
     args->result_idx = idx;

@@ -279,7 +279,7 @@ sixdraw_prepare(struct sixdraw_ctx *ctx)
     bool has_sixel = false;
     bool has_dec_locator = false;
     union ctlseqs_value *result = ctx->result;
-    for (size_t i = 1; i <= result[0].num; ++i) {
+    for (size_t i = 1; i <= result[0].len; ++i) {
         if (result[i].num == 4) {
             has_sixel = true;
         } else if (result[i].num == 29) {
