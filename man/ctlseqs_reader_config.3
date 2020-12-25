@@ -51,69 +51,7 @@ is the file descriptor to read from.
 Field
 .I flags
 is the bit mask of multiple boolean options.
-.SS Extracted values
-An extracted value can be either a string (not guaranteed to be NUL-terminated), or an unsigned integer, as in
-.BR "union ctlseqs_value" :
-.PP
-.nf
-.in +4n
-.EX
-union ctlseqs_value {
-    char const    *str;
-    unsigned long  num;
-};
-.EE
-.in
-.fi
-.PP
-Once a sequence is successfully matched, a group of values is extracted from the sequence for each placeholder, and stored into
-.I result
-sequentially.
-A group can contain one or multiple values, depending on different placeholders:
-.TP
-.B CTLSEQS_PH_NUM
-A single unsigned integer.
-.TP
-.B CTLSEQS_PH_NUMS
-An unsigned integer indicating the number of extracted values, followed by unsigned integers of that many.
-.TP
-.B CTLSEQS_PH_STR
-An unsigned integer indicating the number of characters of the extracted string, followed by a string of printable characters.
-.TP
-.B CTLSEQS_PH_CMDSTR
-An unsigned integer indicating the number of characters of the extracted string, followed by a string containing only printable characters and characters of range 0x08\(ti0x0d.
-.TP
-.B CTLSEQS_PH_CSI_PARAM
-An unsigned integer indicating the number of characters of the extracted string, followed by a string of CSI parameter bytes (range 0x30\(ti0x3f).
-.TP
-.B CTLSEQS_PH_CSI_INTMD
-An unsigned integer indicating the number of characters of the extracted string, followed by a string of CSI intermediate bytes (range 0x20\(ti0x2f).
-.TP
-.B CTLSEQS_PH_HEXNUM
-A single unsigned integer, which is the integer value of extracted hexadecimal string.
-.TP
-.B CTLSEQS_PH_CHRSTR
-An unsigned integer indicating the number of characters of the extracted string, followed by a string of any bit combination which does not represent SOS or ST.
-.PP
-If the
-.BR ctlseqs_read ()
-call returns
-.BR CTLSEQS_NOSEQ ,
-.BR CTLSEQS_NOMATCH ,
-.B CTLSEQS_PARTIAL
-or
-.BR CTLSEQS_NOMEM ,
-the length of the entire string followed by the string itself will be stored into
-.IR result .
-The same is true for a successful match when option
-.B CTLSEQS_READER_SAVE_MATCHED_SEQS
-is enabled, inserting these two values before the extracted ones.
-.SS Flags
-Flags are boolean switches which can be combined as a bitmask for the
-.I flags
-option.
-.PP
-Currently supported flags:
+.SS Supported flags
 .TP
 .B CTLSEQS_READER_NO_POLL
 In a
@@ -129,7 +67,9 @@ is maintained in an event loop.
 .B CTLSEQS_READER_SAVE_MATCHED_SEQS
 When a sequence is successfully matched against a pattern during
 .BR ctlseqs_read (),
-save the original sequence to buffer alongside the extracted values.
+save the original sequence to
+.I result
+alongside the extracted values.
 .
 .SH RETURN VALUE
 .TP
@@ -151,4 +91,5 @@ Copying and distribution of this file, with or without modification, are permitt
 This file is offered as-is, without any warranty.
 .
 .SH SEE ALSO
+.BR ctlseqs_match (3),
 .BR ctlseqs_read (3)

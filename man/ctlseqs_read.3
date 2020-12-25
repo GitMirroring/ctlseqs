@@ -12,22 +12,21 @@ ctlseqs_read - read control sequence
 .fi
 .
 .SH DESCRIPTION
-Attempts to read a terminal control sequence, and extract values according to given patterns.
+Attempts to read a terminal control sequence with given
+.IR reader ,
+and match it against the patterns in
+.IR matcher ,
+similar to
+.BR ctlseqs_match() .
 .PP
-The
+When match fails, the number of characters read will be stored into the
+.I result
+field in
 .I reader
-argument specifies the behaviour of the read operation, which can be configured with
-.BR ctlseqs_reader_config ().
-.PP
-The
-.I matcher
-argument specifies the expected patterns of control sequences to be matched upon after a successful read, which can be configured with
-.BR ctlseqs_matcher_config ().
-A NULL
-.I matcher
-is allowed, acting as if
-.I npatterns
-is 0.
+at offset 0, and the pointer to the first character stored at offset 1.
+If option
+.B CTLSEQS_READER_SAVE_MATCHED_SEQS
+is enabled, also save those values when the match is successful.
 .PP
 Argument
 .I timeout
@@ -37,6 +36,14 @@ If
 is -1, the function blocks indefinitely. If option
 .B CTLSEQS_READER_NO_POLL
 is enabled, this argument has no effect.
+.SS Match results
+For a successful match, the extracted values are stored in
+.I result
+like
+.BR ctlseqs_match() ,
+but starting at offset 0 unless
+.B CTLSEQS_READER_SAVE_MATCHED_SEQS
+is enabled.
 .
 .SH RETURN VALUE
 If a control sequence is successfully read, and matches at least one pattern in
@@ -82,5 +89,6 @@ Copying and distribution of this file, with or without modification, are permitt
 This file is offered as-is, without any warranty.
 .
 .SH SEE ALSO
+.BR ctlseqs_match (3),
 .BR ctlseqs_matcher_config (3),
 .BR ctlseqs_reader_config (3)
