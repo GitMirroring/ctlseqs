@@ -26,28 +26,14 @@ compile
 config.*
 configure
 configure.scan
-doc/texinfo.tex
-doc/version.texi
 install-sh
 Makefile
 Makefile.in
-mdate-sh
 missing
 depcomp
 libtool
 ltmain.sh
 stamp-h1
-stamp-vti
 
 # build
-*.a
-*.dylib
-*.info
-*.lo
-*.loT
-*.la
-*.lai
 *.o
-*.so
-examples/sixdraw
-tests/tcsgrep
