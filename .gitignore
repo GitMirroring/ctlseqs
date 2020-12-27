@@ -7,42 +7,47 @@
 # 
 
 # IDE & plugins
+.ccls
+.ccls-cache/
 .idea/
 .vscode/
-.ccls-cache/
-.ccls
 
 # OSX stuff
 .DS_Store
 
 # Autotools
-autoscan.log
-configure.scan
-*.cache/
 .deps/
+.dirstamp
+.libs/
+aclocal.m4
+autom4te.cache/
+autoscan.log
+compile
 config.*
 configure
-Makefile.in
+configure.scan
+doc/texinfo.tex
+doc/version.texi
+install-sh
 Makefile
+Makefile.in
+mdate-sh
+missing
 depcomp
-compile
 libtool
 ltmain.sh
-install-sh
-missing
 stamp-h1
-.dirstamp
-aclocal.m4
+stamp-vti
 
 # build
-*.o
+*.a
+*.dylib
+*.info
 *.lo
 *.loT
 *.la
 *.lai
-*.a
+*.o
 *.so
-*.dylib
-.libs/
 examples/sixdraw
 tests/tcsgrep
