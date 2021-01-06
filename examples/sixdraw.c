@@ -38,14 +38,14 @@
 
 #include <ctlseqs.h>
 
-#ifndef SIXDRAW_DEFAULT_TIMEOUT_MILLIS
-#  define SIXDRAW_DEFAULT_TIMEOUT_MILLIS 500
-#endif  // !SIXDRAW_DEFAULT_TIMEOUT_MILLIS
+#ifndef DEFAULT_TIMEOUT_MILLIS
+#  define DEFAULT_TIMEOUT_MILLIS 500
+#endif  // !DEFAULT_TIMEOUT_MILLIS
 
-#define SIXDRAW_DECRQM_SET 1
-#define SIXDRAW_DECRQM_RST 2
-#define SIXDRAW_DECTCEM    25u
-#define SIXDRAW_ALT_SCRBUF 1049u
+#define DECRQM_SET 1
+#define DECRQM_RST 2
+#define DECTCEM    25u
+#define ALT_SCRBUF 1049u
 
 struct sixdraw_ctx {
     struct termios          termios;
@@ -66,7 +66,7 @@ struct sixdraw_ctx {
 };
 
 static inline void
-sixdraw_print_error(struct sixdraw_ctx const *ctx, char const *format, ...)
+print_error(struct sixdraw_ctx const *ctx, char const *format, ...)
 {
     char msg[1024];
     va_list args;
@@ -77,7 +77,7 @@ sixdraw_print_error(struct sixdraw_ctx const *ctx, char const *format, ...)
 }
 
 static inline void
-sixdraw_clear_signal(int signum)
+clear_signal(int signum)
 {
     sigset_t sigset;
     sigemptyset(&sigset);
@@ -86,31 +86,31 @@ sixdraw_clear_signal(int signum)
 }
 
 static bool
-sixdraw_handle_signals(struct sixdraw_ctx *ctx)
+handle_signals(struct sixdraw_ctx *ctx)
 {
     sigset_t sigset;
     sigpending(&sigset);
     if (!sigismember(&sigset, SIGWINCH)) {
         return false;
     }
-    sixdraw_clear_signal(SIGWINCH);
+    clear_signal(SIGWINCH);
     return true;
 }
 
 static void
-sixdraw_terminate(struct sixdraw_ctx *ctx)
+terminate(struct sixdraw_ctx *ctx)
 {
     ctlseqs_matcher_free(ctx->matcher);
     ctlseqs_reader_free(ctx->reader);
 
     // Restore cursor status.
     if (ctx->show_cursor) {
-        dprintf(ctx->out_fd, CTLSEQS_DECSET("%u"), SIXDRAW_DECTCEM);
+        dprintf(ctx->out_fd, CTLSEQS_DECSET("%u"), DECTCEM);
     }
 
     // Restore normal screen buffer.
     if (ctx->normal_scrbuf) {
-        dprintf(ctx->out_fd, CTLSEQS_DECRST("%u"), SIXDRAW_ALT_SCRBUF);
+        dprintf(ctx->out_fd, CTLSEQS_DECRST("%u"), ALT_SCRBUF);
     }
 
     // Restore original terminal modes.
@@ -120,15 +120,15 @@ sixdraw_terminate(struct sixdraw_ctx *ctx)
 }
 
 static bool
-sixdraw_get_winsize(struct sixdraw_ctx *ctx)
+get_winsize(struct sixdraw_ctx *ctx)
 {
     struct winsize ws = { 0 };
     if (ioctl(ctx->in_fd, TIOCGWINSZ, &ws) != 0) {
-        sixdraw_print_error(ctx, "failed to get terminal window size");
+        print_error(ctx, "failed to get terminal window size");
         return false;
     }
     if (ws.ws_xpixel == 0 || ws.ws_ypixel == 0) {
-        sixdraw_print_error(ctx, "failed to get terminal window size (in pixels)");
+        print_error(ctx, "failed to get terminal window size (in pixels)");
         return false;
     }
     ctx->rows = ws.ws_row;
@@ -139,7 +139,7 @@ sixdraw_get_winsize(struct sixdraw_ctx *ctx)
 }
 
 static bool
-sixdraw_decrqm(struct sixdraw_ctx *ctx, unsigned mode_id, char const *name)
+decrqm(struct sixdraw_ctx *ctx, unsigned mode_id, char const *name)
 {
     ssize_t retval;
     union ctlseqs_value *result = ctx->result;
@@ -148,24 +148,24 @@ sixdraw_decrqm(struct sixdraw_ctx *ctx, unsigned mode_id, char const *name)
         retval = ctlseqs_read(ctx->reader, ctx->matcher, ctx->timeout);
     } while (retval == CTLSEQS_PARTIAL);
     if (retval != 1) {
-        sixdraw_print_error(ctx, "failed to get %s status", name);
+        print_error(ctx, "failed to get %s status", name);
         return false;
     }
-    if (result[0].num != mode_id || (result[1].num != SIXDRAW_DECRQM_SET && result[1].num != SIXDRAW_DECRQM_RST)) {
-        sixdraw_print_error(ctx, "%s status not recognizable", name);
+    if (result[0].num != mode_id || (result[1].num != DECRQM_SET && result[1].num != DECRQM_RST)) {
+        print_error(ctx, "%s status not recognizable", name);
         return false;
     }
     return true;
 }
 
 static bool
-sixdraw_init(struct sixdraw_ctx *ctx, int argc, char **argv)
+init(struct sixdraw_ctx *ctx, int argc, char **argv)
 {
     *ctx = (struct sixdraw_ctx) {
         .prog_name = argc > 0 ? argv[0] : "sixdraw",
         .in_fd     = STDIN_FILENO,
         .out_fd    = STDOUT_FILENO,
-        .timeout   = SIXDRAW_DEFAULT_TIMEOUT_MILLIS,
+        .timeout   = DEFAULT_TIMEOUT_MILLIS,
     };
 
     // Process command line arguments.
@@ -184,7 +184,7 @@ sixdraw_init(struct sixdraw_ctx *ctx, int argc, char **argv)
     // Initialize control sequence matcher.
     ctx->matcher = ctlseqs_matcher_init();
     if (ctx->matcher == NULL) {
-        sixdraw_print_error(ctx, "failed to initialize matcher");
+        print_error(ctx, "failed to initialize matcher");
         return false;
     }
     char const *patterns[] = {
@@ -196,14 +196,14 @@ sixdraw_init(struct sixdraw_ctx *ctx, int argc, char **argv)
         .npatterns = sizeof(patterns) / sizeof(char const *),
     };
     if (ctlseqs_matcher_config(ctx->matcher, &matcher_options) != 0) {
-        sixdraw_print_error(ctx, "failed to set matcher options");
+        print_error(ctx, "failed to set matcher options");
         return false;
     }
 
     // Initialize control sequence reader.
     ctx->reader = ctlseqs_reader_init();
     if (ctx->reader == NULL) {
-        sixdraw_print_error(ctx, "failed to initialize reader");
+        print_error(ctx, "failed to initialize reader");
         return false;
     }
     struct ctlseqs_reader_options reader_options = {
@@ -212,7 +212,7 @@ sixdraw_init(struct sixdraw_ctx *ctx, int argc, char **argv)
         .maxlen = 4096,
     };
     if (ctlseqs_reader_config(ctx->reader, &reader_options) != CTLSEQS_OK) {
-        sixdraw_print_error(ctx, "failed to set reader options");
+        print_error(ctx, "failed to set reader options");
         return false;
     }
 
@@ -227,17 +227,17 @@ sixdraw_init(struct sixdraw_ctx *ctx, int argc, char **argv)
 }
 
 static bool
-sixdraw_prepare(struct sixdraw_ctx *ctx)
+prepare(struct sixdraw_ctx *ctx)
 {
     // Check whether we're running on a terminal.
     if (!isatty(ctx->in_fd) || !isatty(ctx->out_fd)) {
-        sixdraw_print_error(ctx, "this program can only run in a terminal");
+        print_error(ctx, "this program can only run in a terminal");
         return false;
     }
 
     // Set terminal to noncanonical mode.
     if (tcgetattr(ctx->in_fd, &ctx->termios) != 0) {
-        sixdraw_print_error(ctx, "failed to get terminal attributes");
+        print_error(ctx, "failed to get terminal attributes");
         return false;
     }
     struct termios termios = ctx->termios;
@@ -245,7 +245,7 @@ sixdraw_prepare(struct sixdraw_ctx *ctx)
     termios.c_cc[VTIME] = 0;
     termios.c_lflag &= ~(ICANON | ISIG | ECHO);
     if (tcsetattr(ctx->in_fd, TCSANOW, &termios) != 0) {
-        sixdraw_print_error(ctx, "failed to set terminal attributes");
+        print_error(ctx, "failed to set terminal attributes");
         return false;
     }
     ctx->has_termios = true;
@@ -253,16 +253,16 @@ sixdraw_prepare(struct sixdraw_ctx *ctx)
     // Set STDIN flags to nonblocking.
     int flags = fcntl(ctx->in_fd, F_GETFL);
     if (flags == -1) {
-        sixdraw_print_error(ctx, "failed to get file status flags");
+        print_error(ctx, "failed to get file status flags");
         return false;
     }
     if (fcntl(ctx->in_fd, F_SETFL, flags | O_NONBLOCK) == -1) {
-        sixdraw_print_error(ctx, "failed to set file status flags");
+        print_error(ctx, "failed to set file status flags");
         return false;
     }
 
     // Get initial terminal window size.
-    if (!sixdraw_get_winsize(ctx)) {
+    if (!get_winsize(ctx)) {
         return false;
     }
 
@@ -273,7 +273,7 @@ sixdraw_prepare(struct sixdraw_ctx *ctx)
         retval = ctlseqs_read(ctx->reader, ctx->matcher, ctx->timeout);
     } while (retval == CTLSEQS_PARTIAL);
     if (retval != 0) {
-        sixdraw_print_error(ctx, "failed to get terminal features");
+        print_error(ctx, "failed to get terminal features");
         return false;
     }
     bool has_sixel = false;
@@ -287,34 +287,34 @@ sixdraw_prepare(struct sixdraw_ctx *ctx)
         }
     }
     if (!has_sixel) {
-        sixdraw_print_error(ctx, "terminal does not support sixel graphics");
+        print_error(ctx, "terminal does not support sixel graphics");
         return false;
     }
     if (!has_dec_locator) {
-        sixdraw_print_error(ctx, "terminal does not support DEC locator mode");
+        print_error(ctx, "terminal does not support DEC locator mode");
         return false;
     }
 
     // Get current cursor status.
-    if (!sixdraw_decrqm(ctx, SIXDRAW_DECTCEM, "cursor")) {
+    if (!decrqm(ctx, DECTCEM, "cursor")) {
         return false;
     }
-    ctx->show_cursor = result[1].num == SIXDRAW_DECRQM_SET;
+    ctx->show_cursor = result[1].num == DECRQM_SET;
 
     // Hide cursor.
     if (ctx->show_cursor) {
-        dprintf(ctx->out_fd, CTLSEQS_DECRST("%u"), SIXDRAW_DECTCEM);
+        dprintf(ctx->out_fd, CTLSEQS_DECRST("%u"), DECTCEM);
     }
 
     // Get current screen buffer status.
-    if (!sixdraw_decrqm(ctx, SIXDRAW_ALT_SCRBUF, "screen buffer")) {
+    if (!decrqm(ctx, ALT_SCRBUF, "screen buffer")) {
         return false;
     }
-    ctx->normal_scrbuf = result[1].num == SIXDRAW_DECRQM_RST;
+    ctx->normal_scrbuf = result[1].num == DECRQM_RST;
 
     // Switch to alternate screen buffer.
     if (ctx->normal_scrbuf) {
-        dprintf(ctx->out_fd, CTLSEQS_DECSET("%u"), SIXDRAW_ALT_SCRBUF);
+        dprintf(ctx->out_fd, CTLSEQS_DECSET("%u"), ALT_SCRBUF);
     }
 
     return true;
@@ -326,12 +326,12 @@ main(int argc, char **argv)
     int status = 0;
 
     struct sixdraw_ctx ctx;
-    if (!sixdraw_init(&ctx, argc, argv) || !sixdraw_prepare(&ctx)) {
+    if (!init(&ctx, argc, argv) || !prepare(&ctx)) {
         status = -1;
         goto terminate;
     }
 
     terminate:
-    sixdraw_terminate(&ctx);
+    terminate(&ctx);
     return status;
 }
