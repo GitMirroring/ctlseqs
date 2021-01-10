@@ -1,5 +1,5 @@
 # 
-# Copyright (C) 2020  CismonX <admin@cismon.net>
+# Copyright (C) 2020,2021  CismonX <admin@cismon.net>
 # 
 # Copying and distribution of this file, with or without modification, are
 # permitted in any medium without royalty, provided the copyright notice and

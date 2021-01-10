@@ -1,5 +1,5 @@
 dnl 
-dnl Copyright (C) 2020  CismonX <admin@cismon.net>
+dnl Copyright (C) 2020,2021  CismonX <admin@cismon.net>
 dnl 
 dnl Copying and distribution of this file, with or without modification, are
 dnl permitted in any medium without royalty, provided the copyright notice and

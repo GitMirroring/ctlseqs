@@ -9,7 +9,7 @@
  * to report mouse position in pixels using DEC locator (which is also rarely
  * implemented). However, it is not used in this example.
  * 
- * Copyright (C) 2020  CismonX <admin@cismon.net>
+ * Copyright (C) 2020,2021  CismonX <admin@cismon.net>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

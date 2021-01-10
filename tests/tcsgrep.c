@@ -1,7 +1,7 @@
 /**
  * tcsgrep.c - match input against terminal control sequence patterns
  * 
- * Copyright (C) 2020  CismonX <admin@cismon.net>
+ * Copyright (C) 2020,2021  CismonX <admin@cismon.net>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

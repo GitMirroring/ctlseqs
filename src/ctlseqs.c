@@ -1,7 +1,7 @@
 /**
  * ctlseqs.c - helper library for terminal control sequences
  * 
- * Copyright (C) 2020  CismonX <admin@cismon.net>
+ * Copyright (C) 2020,2021  CismonX <admin@cismon.net>
  * 
  * This file is part of the ctlseqs library.
  *
