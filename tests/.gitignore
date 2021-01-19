@@ -6,4 +6,8 @@
 # this notice are preserved. This file is offered as-is, without any warranty.
 # 
 
+*.log
+*.sum
+site.bak
+site.exp
 tcsgrep

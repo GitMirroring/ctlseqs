@@ -439,7 +439,7 @@ main(int argc, char **argv)
                 }
             case CTLSEQS_NOSEQ:
                 print_generic_seq("NOSEQ", result, true);
-                if (result[1].str[0] == 0x04) {
+                if (!ctx.not_tty && result[1].str[0] == 0x04) {
                     goto terminate;
                 }
                 break;

@@ -6,7 +6,12 @@
 # this notice are preserved. This file is offered as-is, without any warranty.
 # 
 
-AM_CPPFLAGS     = -I$(top_srcdir)/src
+AUTOMAKE_OPTIONS = dejagnu
+AM_CPPFLAGS      = -I$(top_srcdir)/src
+
 noinst_PROGRAMS = tcsgrep
 tcsgrep_SOURCES = tcsgrep.c
 tcsgrep_LDADD   = $(top_srcdir)/src/libctlseqs.la
+
+RUNTESTDEFAULTFLAGS       = TCSGREP_BIN=$(srcdir)/tcsgrep
+EXTRA_DEJAGNU_SITE_CONFIG = $(srcdir)/init.exp
