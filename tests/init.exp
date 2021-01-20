@@ -6,6 +6,11 @@
 # this notice are preserved. This file is offered as-is, without any warranty.
 # 
 
+set ESC "\x1b"
+set CSI "$ESC\["
+set DCS "${ESC}P"
+set ST  "$ESC\\"
+
 proc tcsgrep_start args {
     global TCSGREP_BIN
     set run_cmd [ list $TCSGREP_BIN "-t500" ]
@@ -38,7 +43,7 @@ proc tcsgrep_stop { } {
     }
 }
 
-set ESC "\x1b"
-set CSI "$ESC\["
-set DCS "${ESC}P"
-set ST  "$ESC\\"
+proc random_int { } {
+    set num [ exec od -An -td -N4 /dev/urandom ]
+    return [ expr abs(int($num)) ]
+}

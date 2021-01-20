@@ -9,9 +9,9 @@
 set tool ctlseqs
 set timeout 2
 
-set n1 [ expr int(rand()*5000) ]
-set n2 [ expr int(rand()*5000) ]
-set n3 [ expr int(rand()*5000) ]
+set n1 [ random_int ]
+set n2 [ random_int ]
+set n3 [ random_int ]
 
 set input { }
 lappend input "$CSI$n1;${n2}H"
