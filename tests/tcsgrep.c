@@ -28,6 +28,7 @@
 #include <stdlib.h>
 
 #include <fcntl.h>
+#include <getopt.h>
 #include <termios.h>
 #include <unistd.h>
 

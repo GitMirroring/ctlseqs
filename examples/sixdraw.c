@@ -36,6 +36,7 @@
 #include <stdlib.h>
 
 #include <fcntl.h>
+#include <getopt.h>
 #include <sys/ioctl.h>
 #include <termios.h>
 #include <unistd.h>
