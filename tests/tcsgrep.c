@@ -73,7 +73,7 @@ struct tcsgrep_ctx {
 static inline void
 print_error(struct tcsgrep_ctx const *ctx, char const *msg)
 {
-    dprintf(STDERR_FILENO, "%s: [error] %s.\n", ctx->prog_name, msg);
+    fprintf(stderr, "%s: [error] %s.\n", ctx->prog_name, msg);
 }
 
 static inline bool

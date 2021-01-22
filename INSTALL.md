@@ -12,7 +12,7 @@ this notice are preserved. This file is offered as-is, without any warranty.
 
 This is the recommended way to use this library.
 
-Copy [ctlseqs.h](src/ctlseqs.h) and [ctlseqs.c](src/ctlseqs.c) to your project and build it alongside with other code. Requires an ISO C99 and POSIX.1-2008 compliant C implementation.
+Copy [ctlseqs.h](src/ctlseqs.h) and [ctlseqs.c](src/ctlseqs.c) to your project and build it alongside with other code. Requires an ISO C99 and POSIX.1-2001 compliant C implementation.
 
 ## Build and Install From Source
 
