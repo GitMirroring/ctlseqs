@@ -8,7 +8,7 @@ this notice are preserved. This file is offered as-is, without any warranty.
 
 # README
 
-[![GitHub Actions](https://github.com/CismonX/ctlseqs/workflows/build/badge.svg)](https://github.com/CismonX/ctlseqs/actions)
+[![Build Status](https://drone.cismon.net/api/badges/CismonX/ctlseqs/status.svg)](https://drone.cismon.net/CismonX/ctlseqs)
 [![LICENSE](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](COPYING)
 
 ctlseqs - helper library for terminal control sequences
