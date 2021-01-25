@@ -6,6 +6,8 @@
 # this notice are preserved. This file is offered as-is, without any warranty.
 # 
 
+AUTOMAKE_OPTIONS = no-installman
+
 dist_man3_MANS = \
     ctlseqs_matcher_init.3 \
     ctlseqs_matcher_config.3 \

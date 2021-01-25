@@ -7,10 +7,11 @@ dnl this notice are preserved. This file is offered as-is, without any warranty.
 dnl 
 
 AC_PREREQ([2.60])
-AC_INIT([ctlseqs], [0.01], [bug-report@cismon.net])
+AC_INIT([ctlseqs], [0.1.0], [bug-report@cismon.net])
 AC_CONFIG_SRCDIR([src/ctlseqs.c])
 AC_CONFIG_HEADERS([config.h])
 AM_INIT_AUTOMAKE([foreign])
+AM_EXTRA_RECURSIVE_TARGETS([install-man uninstall-man])
 LT_PREREQ([2.4.0])
 LT_INIT
 
