@@ -17,9 +17,10 @@ proc tcsgrep_start args {
     foreach arg $args {
         lappend run_cmd [
             switch -regexp -matchvar value -- $arg {
-                verbose      { lindex "-v" }
-                purge        { lindex "-p" }
-                limit=(\\d+) { lindex "-l[lindex $value 1]" }
+                verbose        { lindex "-v" }
+                purge          { lindex "-p" }
+                limit=(\\d+)   { lindex "-l [ lindex $value 1 ]" }
+                timeout=(\\d+) { lindex "-t [ lindex $value 1 ]" }
             }
         ]
     }
