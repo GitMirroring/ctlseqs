@@ -36,7 +36,9 @@ for { set i 0 } { $i < $nlen } { incr i } {
 
 send -- "p"
 expect {
-    -ex "NOMATCH [ expr $nlen + 3 ] ESC \[ [ split $n1 {} ] p\n" { }
+    -ex "NOMATCH [ expr $nlen + 3 ] ESC \[ [ split $n1 {} ] p\n" {
+        pass "pass"
+    }
     default {
         puts $expect_out(buffer)
         fail "fail"

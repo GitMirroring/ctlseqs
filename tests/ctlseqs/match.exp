@@ -31,7 +31,7 @@ for { set i 0 } { $i < [ llength $input ] } { incr i } {
     send -- $seq
     expect {
         -ex "$expected\n" {
-            pass "OK"
+            pass "pass"
         }
         default {
             puts $expect_out(buffer)

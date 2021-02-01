@@ -17,7 +17,7 @@ tcsgrep_start limit=10 purge
 send -- $seq
 expect {
     -ex "$expected\n" {
-        pass "OK"
+        pass "pass"
     }
     default {
         puts $expect_out(buffer)
