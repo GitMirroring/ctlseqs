@@ -211,6 +211,7 @@ init(struct sixdraw_ctx *ctx, int argc, char **argv)
                 break;
             case '?':
             default:
+                fprintf(ctx->out_file, "%s\n", "Usage: sixdraw [-t timeout] [-c line-color]");
                 return false;
         }
     }
