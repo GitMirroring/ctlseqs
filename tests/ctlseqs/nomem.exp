@@ -9,12 +9,15 @@
 set tool ctlseqs
 set timeout 2
 
+# Tests library behaviour when read buffer is full.
+# Also tests whether buffer purging works.
+
 set seq "${CSI}123;4567S"
 set expected "NOMEM 10 ESC \[ 1 2 3 ; 4 5 6 7\nNOSEQ 1 S"
 
 tcsgrep_start limit=10 purge
 
-send -- $seq
+send $seq
 expect {
     -ex "$expected\n" {
         pass "pass"

@@ -14,9 +14,11 @@ set nlen [ string length $n1 ]
 
 tcsgrep_start verbose
 
-send -- "$CSI"
+send "$CSI"
 expect {
-    -ex "PARTIAL 2 ESC \[\n" { }
+    -ex "PARTIAL 2 ESC \[\n" {
+        pass "pass"
+    }
     default {
         puts $expect_out(buffer)
         fail "fail"
@@ -24,9 +26,11 @@ expect {
 }
 
 for { set i 0 } { $i < $nlen } { incr i } {
-    send -- [ string index $n1 $i ]
+    send [ string index $n1 $i ]
     expect {
-        -ex "PARTIAL [ expr $i + 3 ] ESC \[ [ split [ string range $n1 0 $i ] {} ]\n" { }
+        -ex "PARTIAL [ expr $i + 3 ] ESC \[ [ split [ string range $n1 0 $i ] {} ]\n" {
+            pass "pass"
+        }
         default {
             puts $expect_out(buffer)
             fail "fail"
@@ -34,7 +38,7 @@ for { set i 0 } { $i < $nlen } { incr i } {
     }
 }
 
-send -- "p"
+send "p"
 expect {
     -ex "NOMATCH [ expr $nlen + 3 ] ESC \[ [ split $n1 {} ] p\n" {
         pass "pass"

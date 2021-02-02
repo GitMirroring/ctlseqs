@@ -28,7 +28,7 @@ tcsgrep_start
 for { set i 0 } { $i < [ llength $input ] } { incr i } {
     set seq [ lindex $input $i ]
     set expected [ lindex $output $i ]
-    send -- $seq
+    send $seq
     expect {
         -ex "$expected\n" {
             pass "pass"
