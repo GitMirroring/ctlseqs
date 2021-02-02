@@ -1,5 +1,5 @@
 /**
- * tcsgrep.c - match input against terminal control sequence patterns
+ * tcsgrep.c - match input against control sequence patterns
  * 
  * Copyright (C) 2020,2021  CismonX <admin@cismon.net>
  *

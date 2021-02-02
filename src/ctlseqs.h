@@ -1,5 +1,5 @@
 /**
- * ctlseqs.h - helper library for terminal control sequences
+ * ctlseqs.h - helper library for control sequences
  * 
  * Copyright (C) 2020,2021  CismonX <admin@cismon.net>
  * 
