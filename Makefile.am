@@ -6,4 +6,4 @@
 # this notice are preserved. This file is offered as-is, without any warranty.
 # 
 
-SUBDIRS = src doc man tests examples
+SUBDIRS = include src doc man tests examples

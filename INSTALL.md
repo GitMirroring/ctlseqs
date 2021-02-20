@@ -10,7 +10,7 @@ this notice are preserved. This file is offered as-is, without any warranty.
 
 ## Copy Code to Your Project
 
-The code of ctlseqs is simple, and can be used out-of-the-box. Just copy [ctlseqs.h](src/ctlseqs.h) and [ctlseqs.c](src/ctlseqs.c) to your project and build it alongside with other code.
+The code of ctlseqs is simple, and can be used out-of-the-box. Just copy [ctlseqs.h](include/ctlseqs.h) and [ctlseqs.c](src/ctlseqs.c) to your project and build it alongside with other code.
 
 Requires an ISO C99 and POSIX.1-2001 compliant C implementation.
 

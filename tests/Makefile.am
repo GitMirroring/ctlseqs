@@ -7,7 +7,7 @@
 # 
 
 AUTOMAKE_OPTIONS = dejagnu
-AM_CPPFLAGS      = -I$(top_srcdir)/src
+AM_CPPFLAGS      = -I$(top_srcdir)/include
 
 noinst_PROGRAMS = tcsgrep
 tcsgrep_SOURCES = tcsgrep.c
