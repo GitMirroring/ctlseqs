@@ -37,3 +37,4 @@ stamp-h1
 
 # build
 *.o
+ctlseqs-*.tar.gz
