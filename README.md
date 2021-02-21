@@ -6,10 +6,11 @@ permitted in any medium without royalty, provided the copyright notice and
 this notice are preserved. This file is offered as-is, without any warranty.
 -->
 
-# README
+# ctlseqs
 
 [![Build Status](https://shields.io/drone/build/CismonX/ctlseqs?server=https%3A%2F%2Fdrone.cismon.net)](https://drone.cismon.net/CismonX/ctlseqs)
 [![License](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](COPYING)
+[![Savannah](https://img.shields.io/badge/hosted_on-Savannah-pink)](https://sv.gnu.org/p/ctlseqs)
 
 ## About
 
@@ -20,6 +21,5 @@ which is commonly used for communication between terminal emulators and text-bas
 
 For installation instructions, see [INSTALL.md](INSTALL.md).
 
-Documentation of the library can be read [online](.), or read with `info ctlseqs` after installation.
-
-Some [examples](examples/) are provided to demonstrate the basic usage of this library.
+Documentation of the library can be read [online](https://nongnu.org/ctlseqs/manual), or read with `info ctlseqs` after installation.
+Unix man pages are also available.
