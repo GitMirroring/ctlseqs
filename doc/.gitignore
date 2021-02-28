@@ -6,7 +6,12 @@
 # this notice are preserved. This file is offered as-is, without any warranty.
 # 
 
+ctlseqs.aux
+ctlseqs.cp
+ctlseqs.cps
 ctlseqs.t2p/
+ctlseqs.toc
+ctlseqs.log
 ctlseqs.pdf
 mdate-sh
 stamp-vti
