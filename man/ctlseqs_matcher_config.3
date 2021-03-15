@@ -44,6 +44,34 @@ is the number of strings provided in
 Multiple calls on the same
 .I matcher
 will discard all data from previous calls.
+.SS Placeholders
+A pattern may contain zero to multiple placeholders, where a placeholder indicates that when matching a string against the pattern, the value at the placeholder's location should conform to its rules.
+.PP
+Currently supported placeholders:
+.TP
+.B CTLSEQS_PH_NUM
+An unsigned integer.
+.TP
+.B CTLSEQS_PH_NUMS
+Multiple unsigned integers separated with the semicolon ASCII character (value 0x3b).
+.TP
+.B CTLSEQS_PH_STR
+A string of printable characters.
+.TP
+.B CTLSEQS_PH_CMDSTR
+A string containing printable characters and characters of range 0x08\(ti0x0d.
+.TP
+.B CTLSEQS_PH_CSI_PARAM
+A string of CSI parameter bytes (range 0x30\(ti0x3f).
+.TP
+.B CTLSEQS_PH_CSI_INTMD
+A string of CSI intermediate bytes (range 0x20\(ti0x2f).
+.TP
+.B CTLSEQS_PH_HEXNUM
+A string representing a hexadecimal number.
+.TP
+.B CTLSEQS_PH_CHRSTR
+A string of any bit combination which does not represent SOS or ST.
 .
 .SH RETURN VALUE
 .TP
