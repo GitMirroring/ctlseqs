@@ -37,7 +37,6 @@ at offset 0, and the pointer to the starting ESC character at offset 1.
 Otherwise,
 .I buffer
 value at offset 0 and 1 is unspecified.
-.
 .SS Match results
 If the control sequence matches a pattern in
 .IR matcher ,
@@ -62,37 +61,21 @@ union ctlseqs_value {
 .PP
 A group can contain one or multiple values, depending on different placeholders:
 .TP
-.B CTLSEQS_PH_NUM
-A single unsigned integer.
+.BR CTLSEQS_PH_NUM ", " CTLSEQS_PH_HEXNUM
+The integer is stored in field
+.IR num .
 .TP
 .B CTLSEQS_PH_NUMS
-An unsigned integer indicating the number of extracted values, followed by unsigned integers of that many.
+The number of integers is stored in field
+.IR len ,
+followed by that many integers stored in field
+.IR num .
 .TP
-.B CTLSEQS_PH_STR
-An unsigned integer indicating the number of characters of the extracted string, followed by a string of printable characters.
-.TP
-.B CTLSEQS_PH_CMDSTR
-An unsigned integer indicating the number of characters of the extracted string, followed by a string containing only printable characters and characters of range 0x08\(ti0x0d.
-.TP
-.B CTLSEQS_PH_CSI_PARAM
-An unsigned integer indicating the number of characters of the extracted string, followed by a string of CSI parameter bytes (range 0x30\(ti0x3f).
-.TP
-.B CTLSEQS_PH_CSI_INTMD
-An unsigned integer indicating the number of characters of the extracted string, followed by a string of CSI intermediate bytes (range 0x20\(ti0x2f).
-.TP
-.B CTLSEQS_PH_HEXNUM
-A single unsigned integer, which is the integer value of extracted hexadecimal string.
-.TP
-.B CTLSEQS_PH_CHRSTR
-An unsigned integer indicating the number of characters of the extracted string, followed by a string of any bit combination which does not represent SOS or ST.
-.PP
-The
-.I len
-field of
-.B "union ctlseqs_value"
-should be used instead of
-.I num
-when the unsigned integer refers to the length of the following string or number of following values.
+.BR CTLSEQS_PH_STR ", " CTLSEQS_PH_CMDSTR ", " CTLSEQS_PH_CSI_PARAM ", " CTLSEQS_PH_CSI_INTMD ", " CTLSEQS_PH_CHRSTR
+The length of the string is stored in field
+.IR len ,
+followed by a pointer to the first character of the string stored in field
+.IR str .
 .
 .SH RETURN VALUES
 If
