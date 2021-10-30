@@ -1,5 +1,5 @@
 /**
- * sixdraw.c - draw lines on your terminal
+ * sixdraw.c - draw on your terminal
  * 
  * Requires sixel graphics and 1016 mouse mode to run on your terminal.
  * These features are not widely supported. To save yourself from trouble,
@@ -48,9 +48,8 @@
 #  define DEFAULT_TIMEOUT_MILLIS 500
 #endif  // !DEFAULT_TIMEOUT_MILLIS
 
-#define DECRQM_UNREC 0
-#define DECRQM_SET   1
-#define DECRQM_RST   2
+#define DECRQM_SET 1
+#define DECRQM_RST 2
 
 #define DECTCEM             25
 #define DECSDM              80
@@ -126,7 +125,11 @@ terminate(struct sixdraw_ctx *ctx)
 
     // Restore original sixel mode.
     if (ctx->sixel_scroll) {
-        fprintf(ctx->out_file, ctx->legacy_xterm ? CTLSEQS_DECRST("%d") : CTLSEQS_DECSET("%d"), DECSDM);
+        fprintf(
+            ctx->out_file,
+            ctx->legacy_xterm ? CTLSEQS_DECRST("%d") : CTLSEQS_DECSET("%d"),
+            DECSDM
+        );
     }
 
     // Restore original terminal modes.
@@ -168,7 +171,9 @@ decrqm(struct sixdraw_ctx *ctx, unsigned mode, char const *name)
         print_error(ctx, "failed to get %s status", name);
         return false;
     }
-    if (result[0].num != mode || result[1].num == DECRQM_UNREC) {
+    if (    result[0].num != mode
+        || (result[1].num != DECRQM_SET && result[1].num != DECRQM_RST)
+    ) {
         print_error(ctx, "%s status not recognizable", name);
         return false;
     }
@@ -250,7 +255,8 @@ init(struct sixdraw_ctx *ctx, int argc, char **argv)
                 break;
             case '?':
             default:
-                fprintf(ctx->out_file, "%s\n", "Usage: sixdraw [-t timeout] [-c line-color]");
+                fprintf(ctx->out_file, "%s\n",
+                    "Usage: sixdraw [-t timeout] [-c line-color]");
                 return false;
         }
     }
@@ -264,7 +270,8 @@ init(struct sixdraw_ctx *ctx, int argc, char **argv)
     char const *patterns[] = {
         CTLSEQS_RESP_PRIMARY_DA(CTLSEQS_PH_NUMS),
         CTLSEQS_RESP_DECRQM(CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
-        CTLSEQS_RESP_SGR_MOUSE(CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, "M"),
+        CTLSEQS_RESP_SGR_MOUSE(
+            CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, "M"),
         CTLSEQS_RESP_XTVERSION(CTLSEQS_PH_STR),
     };
     struct ctlseqs_matcher_options matcher_options = {
@@ -339,7 +346,7 @@ prepare(struct sixdraw_ctx *ctx)
         return false;
     }
 
-    // Check terminal support for sixel graphics and DEC locator.
+    // Check terminal support for sixel graphics.
     fprintf(ctx->out_file, CTLSEQS_PRIMARY_DA());
     ssize_t retval;
     do {
@@ -384,9 +391,14 @@ prepare(struct sixdraw_ctx *ctx)
     }
     // Before patch #369, XTerm implemented DECSDM incorrectly.
     // See https://invisible-island.net/xterm/xterm.log.html#xterm_369
-    ctx->sixel_scroll = result[1].num == (ctx->legacy_xterm ? DECRQM_RST : DECRQM_SET);
+    ctx->sixel_scroll
+        = result[1].num == (ctx->legacy_xterm ? DECRQM_RST : DECRQM_SET);
     if (ctx->sixel_scroll) {
-        fprintf(ctx->out_file, ctx->legacy_xterm ? CTLSEQS_DECSET("%d") : CTLSEQS_DECRST("%d"), DECSDM);
+        fprintf(
+            ctx->out_file,
+            ctx->legacy_xterm ? CTLSEQS_DECSET("%d") : CTLSEQS_DECRST("%d"),
+            DECSDM
+        );
     }
 
     // Enable button event tracking mode.
@@ -418,9 +430,14 @@ prepare(struct sixdraw_ctx *ctx)
 
     // Build the immutable part of sixel sequence.
     ctx->sixel_init_size = sizeof(SIXEL_SEQ_HEAD) - 1;
-    ctx->sixel_init_size += sprintf(sixel_seq + ctx->sixel_init_size, "%u;%u#0;2;%d;%d;%d#0",
-        ctx->ch_width, ctx->ch_height, ((ctx->line_color >> 16) & 0xFF) * 100 / 0xFF,
-        ((ctx->line_color >> 8) & 0xFF) * 100 / 0xFF, ((ctx->line_color >> 0) & 0xFF) * 100 / 0xFF);
+    ctx->sixel_init_size += sprintf(
+        sixel_seq + ctx->sixel_init_size,
+        "%u;%u#0;2;%d;%d;%d#0",
+        ctx->ch_width, ctx->ch_height,
+        ((ctx->line_color >> 16) & 0xFF) * 100 / 0xFF,
+        ((ctx->line_color >> 8)  & 0xFF) * 100 / 0xFF,
+        ((ctx->line_color >> 0)  & 0xFF) * 100 / 0xFF
+    );
 
     return true;
 }
@@ -428,27 +445,34 @@ prepare(struct sixdraw_ctx *ctx)
 static bool
 draw(struct sixdraw_ctx *ctx)
 {
-    fprintf(ctx->out_file, CTLSEQS_CUP("%d", "1") "Canvas size: %ux%u. Line color: #%06X.",
-        ctx->rows - 1, ctx->canvas_width, ctx->canvas_height, ctx->line_color);
-    fprintf(ctx->out_file, CTLSEQS_CUP("%d", "1") "Usage: Draw with mouse. Press Ctrl+C to exit.", ctx->rows);
+    fprintf(
+        ctx->out_file,
+        CTLSEQS_CUP("%d", "1") "Canvas size: %ux%u. Line color: #%06X.",
+        ctx->rows - 1, ctx->canvas_width, ctx->canvas_height, ctx->line_color
+    );
+    fprintf(
+        ctx->out_file,
+        CTLSEQS_CUP("%d", "1") "Usage: Draw with mouse. Press Ctrl+C to exit.",
+        ctx->rows
+    );
 
     union ctlseqs_value *result = ctx->result;
     while (true) {
         switch (ctlseqs_read(ctx->reader, ctx->matcher, -1)) {
-            case 2:  // CTLSEQS_RESP_SGR_MOUSE
-                // Pixel coordinates start at 1 instead of 0.
-                print_sixel_dot(ctx, result[1].num - 1, result[2].num - 1);
-                break;
-            case CTLSEQS_NOSEQ:
-                // Press Ctrl+C to exit.
-                if (result[1].str[0] == 0x03) {
-                    return true;
-                }
-                break;
-            case CTLSEQS_ERROR:
-            case CTLSEQS_NOMEM:
-            case CTLSEQS_EOF:
-                return false;
+          case 2:  // CTLSEQS_RESP_SGR_MOUSE
+            // Pixel coordinates start at 1 instead of 0.
+            print_sixel_dot(ctx, result[1].num - 1, result[2].num - 1);
+            break;
+          case CTLSEQS_NOSEQ:
+            // Press Ctrl+C to exit.
+            if (result[1].str[0] == 0x03) {
+                return true;
+            }
+            break;
+          case CTLSEQS_ERROR:
+          case CTLSEQS_NOMEM:
+          case CTLSEQS_EOF:
+            return false;
         }
     }
 }

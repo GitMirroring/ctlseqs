@@ -1,8 +1,8 @@
 /**
  * ctlseqs.h - helper library for control sequences
- * 
+ *
  * Copyright (C) 2020,2021  CismonX <admin@cismon.net>
- * 
+ *
  * This file is part of the ctlseqs library.
  *
  * ctlseqs is free software: you can redistribute it and/or modify
@@ -30,89 +30,166 @@
 
 /* C0 Control Functions */
 
-#define CTLSEQS_NUL "\x00"  // Null
-#define CTLSEQS_SOH "\x01"  // Start of Heading
-#define CTLSEQS_STX "\x02"  // Start of Text
-#define CTLSEQS_ETX "\x03"  // End of Text
-#define CTLSEQS_EOT "\x04"  // End of Transmission
-#define CTLSEQS_ENQ "\x05"  // Enquiry
-#define CTLSEQS_ACK "\x06"  // Acknowledge
-#define CTLSEQS_BEL "\x07"  // Bell
-#define CTLSEQS_BS  "\x08"  // Backspace
-#define CTLSEQS_HT  "\x09"  // Horizontal Tab
-#define CTLSEQS_LF  "\x0a"  // Line Feed
-#define CTLSEQS_VT  "\x0b"  // Vertical Tab
-#define CTLSEQS_FF  "\x0c"  // Form Feed or New Page
-#define CTLSEQS_CR  "\x0d"  // Carriage Return
-#define CTLSEQS_SO  "\x0e"  // Shift Out
-#define CTLSEQS_SI  "\x0f"  // Shift In
-#define CTLSEQS_DLE "\x10"  // Data Link Escape
-#define CTLSEQS_DC1 "\x11"  // Device Control 1
-#define CTLSEQS_DC2 "\x12"  // Device Control 2
-#define CTLSEQS_DC3 "\x13"  // Device Control 3
-#define CTLSEQS_DC4 "\x14"  // Device Control 4
-#define CTLSEQS_NAK "\x15"  // Negative Acknowledgement
-#define CTLSEQS_SYN "\x16"  // Synchronous Idle
-#define CTLSEQS_ETB "\x17"  // End of Transmission Block
-#define CTLSEQS_CAN "\x18"  // Cancel
-#define CTLSEQS_EM  "\x19"  // End of Medium
-#define CTLSEQS_SUB "\x1a"  // Substitute
-#define CTLSEQS_ESC "\x1b"  // Escape
-#define CTLSEQS_FS  "\x1c"  // File Separator
-#define CTLSEQS_GS  "\x1d"  // Group Separator
-#define CTLSEQS_RS  "\x1e"  // Record Separator
-#define CTLSEQS_US  "\x1f"  // Unit Separator
-#define CTLSEQS_SP  "\x20"  // Space
-#define CTLSEQS_DEL "\x7f"  // Delete
+// Null
+#define CTLSEQS_NUL "\x00"
+// Start of Heading
+#define CTLSEQS_SOH "\x01"
+// Start of Text
+#define CTLSEQS_STX "\x02"
+// End of Text
+#define CTLSEQS_ETX "\x03"
+// End of Transmission
+#define CTLSEQS_EOT "\x04"
+// Enquiry
+#define CTLSEQS_ENQ "\x05"
+// Acknowledge
+#define CTLSEQS_ACK "\x06"
+// Bell
+#define CTLSEQS_BEL "\x07"
+// Backspace
+#define CTLSEQS_BS  "\x08"
+// Horizontal Tab
+#define CTLSEQS_HT  "\x09"
+// Line Feed
+#define CTLSEQS_LF  "\x0a"
+// Vertical Tab
+#define CTLSEQS_VT  "\x0b"
+// Form Feed or New Page
+#define CTLSEQS_FF  "\x0c"
+// Carriage Return
+#define CTLSEQS_CR  "\x0d"
+// Shift Out
+#define CTLSEQS_SO  "\x0e"
+// Shift In
+#define CTLSEQS_SI  "\x0f"
+// Data Link Escape
+#define CTLSEQS_DLE "\x10"
+// Device Control 1
+#define CTLSEQS_DC1 "\x11"
+// Device Control 2
+#define CTLSEQS_DC2 "\x12"
+// Device Control 3
+#define CTLSEQS_DC3 "\x13"
+// Device Control 4
+#define CTLSEQS_DC4 "\x14"
+// Negative Acknowledgement
+#define CTLSEQS_NAK "\x15"
+// Synchronous Idle
+#define CTLSEQS_SYN "\x16"
+// End of Transmission Block
+#define CTLSEQS_ETB "\x17"
+// Cancel
+#define CTLSEQS_CAN "\x18"
+// End of Medium
+#define CTLSEQS_EM  "\x19"
+// Substitute
+#define CTLSEQS_SUB "\x1a"
+// Escape
+#define CTLSEQS_ESC "\x1b"
+// File Separator
+#define CTLSEQS_FS  "\x1c"
+// Group Separator
+#define CTLSEQS_GS  "\x1d"
+// Record Separator
+#define CTLSEQS_RS  "\x1e"
+// Unit Separator
+#define CTLSEQS_US  "\x1f"
+// Space
+#define CTLSEQS_SP  "\x20"
+// Delete
+#define CTLSEQS_DEL "\x7f"
 
 /* C1 Control Functions (2-character 7-bit representation) */
 
-#define CTLSEQS_BPH CTLSEQS_ESC "B"   // Break Permitted Here
-#define CTLSEQS_NBH CTLSEQS_ESC "C"   // No Break Here
-#define CTLSEQS_IND CTLSEQS_ESC "D"   // Index
-#define CTLSEQS_NEL CTLSEQS_ESC "E"   // Next Line
-#define CTLSEQS_SSA CTLSEQS_ESC "F"   // Start of Selected Area
-#define CTLSEQS_ESA CTLSEQS_ESC "G"   // End of Selected Area
-#define CTLSEQS_HTS CTLSEQS_ESC "H"   // Character Tabulation Set
-#define CTLSEQS_VTS CTLSEQS_ESC "J"   // Line Tabulation Set
-#define CTLSEQS_PLD CTLSEQS_ESC "K"   // Partial Line Forward
-#define CTLSEQS_PLU CTLSEQS_ESC "L"   // Partial Line Backward
-#define CTLSEQS_RI  CTLSEQS_ESC "M"   // Reverse Index
-#define CTLSEQS_SS2 CTLSEQS_ESC "N"   // Single Shift 2
-#define CTLSEQS_SS3 CTLSEQS_ESC "O"   // Single Shift 3
-#define CTLSEQS_DCS CTLSEQS_ESC "P"   // Device Control String
-#define CYLSEQS_PU1 CTLSEQS_ESC "Q"   // Private Use 1
-#define CYLSEQS_PU2 CTLSEQS_ESC "R"   // Private Use 2
-#define CYLSEQS_STS CTLSEQS_ESC "S"   // Set Transmit State
-#define CTLSEQS_CCH CTLSEQS_ESC "T"   // Cancel Character
-#define CTLSEQS_MW  CTLSEQS_ESC "U"   // Message Waiting
-#define CTLSEQS_SPA CTLSEQS_ESC "V"   // Start of Guarded Area
-#define CTLSEQS_EPA CTLSEQS_ESC "W"   // End of Guarded Area
-#define CTLSEQS_SOS CTLSEQS_ESC "X"   // Start of String
-#define CTLSEQS_HTJ CTLSEQS_ESC "Y"   // Character Tabulation with Justification
-#define CYLSEQS_SCI CTLSEQS_ESC "Z"   // Single Character Introducer
-#define CTLSEQS_CSI CTLSEQS_ESC "["   // Control Sequence Introducer
-#define CTLSEQS_ST  CTLSEQS_ESC "\\"  // String Terminator
-#define CTLSEQS_OSC CTLSEQS_ESC "]"   // Operating System Command
-#define CTLSEQS_PM  CTLSEQS_ESC "^"   // Privacy Message
-#define CTLSEQS_APC CTLSEQS_ESC "_"   // Application Program Command
+// Break Permitted Here
+#define CTLSEQS_BPH CTLSEQS_ESC "B"
+// No Break Here
+#define CTLSEQS_NBH CTLSEQS_ESC "C"
+// Index
+#define CTLSEQS_IND CTLSEQS_ESC "D"
+// Next Line
+#define CTLSEQS_NEL CTLSEQS_ESC "E"
+// Start of Selected Area
+#define CTLSEQS_SSA CTLSEQS_ESC "F"
+// End of Selected Area
+#define CTLSEQS_ESA CTLSEQS_ESC "G"
+// Character Tabulation Set
+#define CTLSEQS_HTS CTLSEQS_ESC "H"
+// Line Tabulation Set
+#define CTLSEQS_VTS CTLSEQS_ESC "J"
+// Partial Line Forward
+#define CTLSEQS_PLD CTLSEQS_ESC "K"
+// Partial Line Backward
+#define CTLSEQS_PLU CTLSEQS_ESC "L"
+// Reverse Index
+#define CTLSEQS_RI  CTLSEQS_ESC "M"
+// Single Shift 2
+#define CTLSEQS_SS2 CTLSEQS_ESC "N"
+// Single Shift 3
+#define CTLSEQS_SS3 CTLSEQS_ESC "O"
+// Device Control String
+#define CTLSEQS_DCS CTLSEQS_ESC "P"
+// Private Use 1
+#define CTLSEQS_PU1 CTLSEQS_ESC "Q"
+// Private Use 2
+#define CTLSEQS_PU2 CTLSEQS_ESC "R"
+// Set Transmit State
+#define CTLSEQS_STS CTLSEQS_ESC "S"
+// Cancel Character
+#define CTLSEQS_CCH CTLSEQS_ESC "T"
+// Message Waiting
+#define CTLSEQS_MW  CTLSEQS_ESC "U"
+// Start of Guarded Area
+#define CTLSEQS_SPA CTLSEQS_ESC "V"
+// End of Guarded Area
+#define CTLSEQS_EPA CTLSEQS_ESC "W"
+// Start of String
+#define CTLSEQS_SOS CTLSEQS_ESC "X"
+// Character Tabulation with Justification
+#define CTLSEQS_HTJ CTLSEQS_ESC "Y"
+// Single Character Introducer
+#define CTLSEQS_SCI CTLSEQS_ESC "Z"
+// Control Sequence Introducer
+#define CTLSEQS_CSI CTLSEQS_ESC "["
+// String Terminator
+#define CTLSEQS_ST  CTLSEQS_ESC "\\"
+// Operating System Command
+#define CTLSEQS_OSC CTLSEQS_ESC "]"
+// Privacy Message
+#define CTLSEQS_PM  CTLSEQS_ESC "^"
+// Application Program Command
+#define CTLSEQS_APC CTLSEQS_ESC "_"
 
 /* Controls beginning with ESC */
 
-#define CTLSEQS_S7C1T()        CTLSEQS_ESC " F"  // 7-bit controls
-#define CTLSEQS_S8C1T()        CTLSEQS_ESC " G"  // 8-bit controls
-#define CTLSEQS_DECDHL_TOP()   CTLSEQS_ESC "#3"  // DEC double-height line, top half
-#define CTLSEQS_DECDHL_BOTOM() CTLSEQS_ESC "#4"  // DEC double-height line, bottom half
-#define CTLSEQS_DECSWL()       CTLSEQS_ESC "#5"  // DEC single-width line
-#define CTLSEQS_DECDWL()       CTLSEQS_ESC "#6"  // DEC double-width line
-#define CTLSEQS_DECALN()       CTLSEQS_ESC "#8"  // DEC Screen Alignment Test
-#define CTLSEQS_DECBI()        CTLSEQS_ESC "6"   // Back Index
-#define CTLSEQS_DECSC()        CTLSEQS_ESC "7"   // Save Cursor
-#define CTLSEQS_DECRC()        CTLSEQS_ESC "8"   // Restore Cursor
-#define CTLSEQS_DECFI()        CTLSEQS_ESC "9"   // Forward Index
-#define CTLSEQS_DECKPAM()      CTLSEQS_ESC "="   // Application Keypad
-#define CTLSEQS_DECKPNM()      CTLSEQS_ESC ">"   // Normal Keypad
-#define CTLSEQS_RIS()          CTLSEQS_ESC "c"   // Full Reset
+// 7-bit controls
+#define CTLSEQS_S7C1T()        CTLSEQS_ESC " F"
+// 8-bit controls
+#define CTLSEQS_S8C1T()        CTLSEQS_ESC " G"
+// DEC double-height line, top half
+#define CTLSEQS_DECDHL_TOP()   CTLSEQS_ESC "#3"
+// DEC double-height line, bottom half
+#define CTLSEQS_DECDHL_BOTOM() CTLSEQS_ESC "#4"
+// DEC single-width line
+#define CTLSEQS_DECSWL()       CTLSEQS_ESC "#5"
+// DEC double-width line
+#define CTLSEQS_DECDWL()       CTLSEQS_ESC "#6"
+// DEC Screen Alignment Test
+#define CTLSEQS_DECALN()       CTLSEQS_ESC "#8"
+// Back Index
+#define CTLSEQS_DECBI()        CTLSEQS_ESC "6"
+// Save Cursor
+#define CTLSEQS_DECSC()        CTLSEQS_ESC "7"
+// Restore Cursor
+#define CTLSEQS_DECRC()        CTLSEQS_ESC "8"
+// Forward Index
+#define CTLSEQS_DECFI()        CTLSEQS_ESC "9"
+// Application Keypad
+#define CTLSEQS_DECKPAM()      CTLSEQS_ESC "="
+// Normal Keypad
+#define CTLSEQS_DECKPNM()      CTLSEQS_ESC ">"
+// Full Reset
+#define CTLSEQS_RIS()          CTLSEQS_ESC "c"
 
 /* Device-Control functions */
 
@@ -172,11 +249,13 @@
 // Scroll up $n Lines
 #define CTLSEQS_SU(n)                              CTLSEQS_CSI n "S"
 // Set or request graphics attribute
-#define CTLSEQS_XTSMGRAPHICS(i1, i2, is)           CTLSEQS_CSI "?" i1 ";" i2 ";" is "S"
+#define CTLSEQS_XTSMGRAPHICS(i1, i2, is)           \
+    CTLSEQS_CSI "?" i1 ";" i2 ";" is "S"
 // Scroll Down $n Line(s)
 #define CTLSEQS_SD(n)                              CTLSEQS_CSI n "T"
 // Initiate highlight mouse tracking
-#define CTLSEQS_XTHIMOUSE(f, x, y, fr, lr)         CTLSEQS_CSI f ";" x ";" y ";" fr ";" lr "T"
+#define CTLSEQS_XTHIMOUSE(f, x, y, fr, lr)         \
+    CTLSEQS_CSI f ";" x ";" y ";" fr ";" lr "T"
 // Reset title mode features to default value
 #define CTLSEQS_XTRMTITLE(is)                      CTLSEQS_CSI ">" is "T"
 // Erase $n Character(s)
@@ -211,7 +290,7 @@
 #define CTLSEQS_MC(i)                              CTLSEQS_CSI i "i"
 // Media Copy, DEC-specific
 #define CTLSEQS_MC_DEC(i)                          CTLSEQS_CSI "?" i "i"
-// Reset Mode 
+// Reset Mode
 #define CTLSEQS_RM(i)                              CTLSEQS_CSI i "l"
 // DEC Private Mode Reset
 #define CTLSEQS_DECRST(i)                          CTLSEQS_CSI "?" i "l"
@@ -248,7 +327,8 @@
 // Restore DEC Private Mode Values
 #define CTLSEQS_XTRESTORE(is)                      CTLSEQS_CSI "?" is "r"
 // Change Attributes in Rectangular Area
-#define CTLSEQS_DECCARA(t, l, b, r, i)             CTLSEQS_CSI t ";" l ";" b ";" r ";" i "$r"
+#define CTLSEQS_DECCARA(t, l, b, r, i)             \
+    CTLSEQS_CSI t ";" l ";" b ";" r ";" i "$r"
 // Save cursor
 #define CTLSEQS_SCOSC()                            CTLSEQS_CSI "s"
 // Set left and right margins
@@ -262,39 +342,47 @@
 // Set warning-bell volume
 #define CTLSEQS_DECSWBV(i)                         CTLSEQS_CSI i " t"
 // Reverse Attributes in Rectangular Area
-#define CTLSEQS_DECRARA(t, l, b, r, i)             CTLSEQS_CSI t ";" l ";" b ";" r ";" i "$t"
+#define CTLSEQS_DECRARA(t, l, b, r, i)             \
+    CTLSEQS_CSI t ";" l ";" b ";" r ";" i "$t"
 // Restore cursor
 #define CTLSEQS_SCORC()                            CTLSEQS_CSI "u"
 // Set margin-bell volume
 #define CTLSEQS_DECSMBV(i)                         CTLSEQS_CSI i " u"
 // Copy Rectangular Area
-#define CTLSEQS_DECCRA(t, l, b, r, sp, dt, dl, dp) CTLSEQS_CSI t ";" l ";" b ";" r ";" sp ";" dt ";" dl ";" dp "$v"
+#define CTLSEQS_DECCRA(t, l, b, r, sp, dt, dl, dp) \
+    CTLSEQS_CSI t ";" l ";" b ";" r ";" sp ";" dt ";" dl ";" dp "$v"
 // Request presentation state report
 #define CTLSEQS_DECRQPSR(i)                        CTLSEQS_CSI i "$w"
 // Enable Filter Rectangle
-#define CTLSEQS_DECEFR(t, l, b, r)                 CTLSEQS_CSI t ";" l ";" b ";" r "'w"
+#define CTLSEQS_DECEFR(t, l, b, r)                 \
+    CTLSEQS_CSI t ";" l ";" b ";" r "'w"
 // Request Terminal Parameters
 #define CTLSEQS_DECREQTPARM(i)                     CTLSEQS_CSI i "x"
 // Select Attribute Change Extent
 #define CTLSEQS_DECSACE(i)                         CTLSEQS_CSI i "*x"
 // Fill Rectangular Area
-#define CTLSEQS_DECFRA(c, t, l, b, r)              CTLSEQS_CSI c ";" t ";" l ";" b ";" r "$x"
+#define CTLSEQS_DECFRA(c, t, l, b, r)              \
+    CTLSEQS_CSI c ";" t ";" l ";" b ";" r "$x"
 // Select checksum extension
 #define CTLSEQS_XTCHECKSUM(i)                      CTLSEQS_CSI i "#y"
 // Request Checksum of Rectangular Area
-#define CTLSEQS_DECRQCRA(id, p, t, l, b, r)        CTLSEQS_CSI id ";" p ";" t ";" l ";" b ";" r "*y"
+#define CTLSEQS_DECRQCRA(id, p, t, l, b, r)        \
+    CTLSEQS_CSI id ";" p ";" t ";" l ";" b ";" r "*y"
 // Enable Locator Reporting
 #define CTLSEQS_DECELR(i1, i2)                     CTLSEQS_CSI i1 ";" i2 "'z"
 // Erase Rectangular Area
-#define CTLSEQS_DECERA(t, l, b, r)                 CTLSEQS_CSI t ";" l ";" b ";" r "$z"
+#define CTLSEQS_DECERA(t, l, b, r)                 \
+    CTLSEQS_CSI t ";" l ";" b ";" r "$z"
 // Select Locator Events
 #define CTLSEQS_DECSLE(is)                         CTLSEQS_CSI is "'{"
 // Push video attributes onto stack
 #define CTLSEQS_XTPUSHSGR(is)                      CTLSEQS_CSI is "#{"
 // Selective Erase Rectangular Area
-#define CTLSEQS_DECSERA(t, l, b, r)                CTLSEQS_CSI t ";" l ";" b ";" r "${"
+#define CTLSEQS_DECSERA(t, l, b, r)                \
+    CTLSEQS_CSI t ";" l ";" b ";" r "${"
 // Report selected graphic rendition
-#define CTLSEQS_XTREPORTSGR(t, l, b, r)            CTLSEQS_CSI t ";" l ";" b ";" r "$|"
+#define CTLSEQS_XTREPORTSGR(t, l, b, r)            \
+    CTLSEQS_CSI t ";" l ";" b ";" r "$|"
 // Select columns per page
 #define CTLSEQS_DECSCPP(i)                         CTLSEQS_CSI i "$|"
 // Request Locator Position
@@ -324,7 +412,8 @@
 // Primary DA response message
 #define CTLSEQS_RESP_PRIMARY_DA(ns)             CTLSEQS_CSI "?" ns "c"
 // Secondary DA response message
-#define CTLSEQS_RESP_SECONDARY_DA(n1, n2, n3)   CTLSEQS_CSI ">" n1 ";" n2 ";" n3 "c"
+#define CTLSEQS_RESP_SECONDARY_DA(n1, n2, n3)   \
+    CTLSEQS_CSI ">" n1 ";" n2 ";" n3 "c"
 // DECLRP response message
 #define CTLSEQS_RESP_DECXCPR(n1, n2)            CTLSEQS_CSI "?" n1 ";" n2 "R"
 // DSR response message
@@ -342,34 +431,58 @@
 // DECRQCRA response message
 #define CTLSEQS_RESP_DECRQCRA(n, s)             CTLSEQS_DCS n "!~" s CTLSEQS_ST
 // DECRQLP response message
-#define CTLSEQS_RESP_DECRQLP(e, b, row, col, p) CTLSEQS_CSI e ";" b ";" row ";" col ";" p "&w"
+#define CTLSEQS_RESP_DECRQLP(e, b, row, col, p) \
+    CTLSEQS_CSI e ";" b ";" row ";" col ";" p "&w"
 // Mouse response in SGR mouse mode
-#define CTLSEQS_RESP_SGR_MOUSE(n, col, row, c)  CTLSEQS_CSI "<" n ";" col ";" row c
+#define CTLSEQS_RESP_SGR_MOUSE(n, col, row, c)  \
+    CTLSEQS_CSI "<" n ";" col ";" row c
 
 /// PC-Style Function Keys
 
-#define CTLSEQS_KEY_UP()     CTLSEQS_CSI "A"    // Up arrow key
-#define CTLSEQS_KEY_DOWN()   CTLSEQS_CSI "B"    // Down arrow key
-#define CTLSEQS_KEY_RIGHT()  CTLSEQS_CSI "C"    // Right arrow key
-#define CTLSEQS_KEY_LEFT()   CTLSEQS_CSI "D"    // Left arrow key
-#define CTLSEQS_KEY_HOME()   CTLSEQS_CSI "H"    // Home key
-#define CTLSEQS_KEY_END()    CTLSEQS_CSI "F"    // End key
-#define CTLSEQS_KEY_INSERT() CTLSEQS_CSI "2~"   // Insert key
-#define CTLSEQS_KEY_DELETE() CTLSEQS_CSI "3~"   // Delete key
-#define CTLSEQS_KEY_PGUP()   CTLSEQS_CSI "5~"   // Page Up key
-#define CTLSEQS_KEY_PGDN()   CTLSEQS_CSI "6~"   // Page Down key
-#define CTLSEQS_KEY_F1()     CTLSEQS_SS3 "P"    // F1 key
-#define CTLSEQS_KEY_F2()     CTLSEQS_SS3 "Q"    // F2 key
-#define CTLSEQS_KEY_F3()     CTLSEQS_SS3 "R"    // F3 key
-#define CTLSEQS_KEY_F4()     CTLSEQS_SS3 "S"    // F4 key
-#define CTLSEQS_KEY_F5()     CTLSEQS_CSI "15~"  // F5 key
-#define CTLSEQS_KEY_F6()     CTLSEQS_CSI "17~"  // F6 key
-#define CTLSEQS_KEY_F7()     CTLSEQS_CSI "18~"  // F7 key
-#define CTLSEQS_KEY_F8()     CTLSEQS_CSI "19~"  // F8 key
-#define CTLSEQS_KEY_F9()     CTLSEQS_CSI "20~"  // F9 key
-#define CTLSEQS_KEY_F10()    CTLSEQS_CSI "21~"  // F10 key
-#define CTLSEQS_KEY_F11()    CTLSEQS_CSI "23~"  // F11 key
-#define CTLSEQS_KEY_F12()    CTLSEQS_CSI "24~"  // F12 key
+// Up arrow key
+#define CTLSEQS_KEY_UP()     CTLSEQS_CSI "A"
+// Down arrow key
+#define CTLSEQS_KEY_DOWN()   CTLSEQS_CSI "B"
+// Right arrow key
+#define CTLSEQS_KEY_RIGHT()  CTLSEQS_CSI "C"
+// Left arrow key
+#define CTLSEQS_KEY_LEFT()   CTLSEQS_CSI "D"
+// Home key
+#define CTLSEQS_KEY_HOME()   CTLSEQS_CSI "H"
+// End key
+#define CTLSEQS_KEY_END()    CTLSEQS_CSI "F"
+// Insert key
+#define CTLSEQS_KEY_INSERT() CTLSEQS_CSI "2~"
+// Delete key
+#define CTLSEQS_KEY_DELETE() CTLSEQS_CSI "3~"
+// Page Up key
+#define CTLSEQS_KEY_PGUP()   CTLSEQS_CSI "5~"
+// Page Down key
+#define CTLSEQS_KEY_PGDN()   CTLSEQS_CSI "6~"
+// F1 key
+#define CTLSEQS_KEY_F1()     CTLSEQS_SS3 "P"
+// F2 key
+#define CTLSEQS_KEY_F2()     CTLSEQS_SS3 "Q"
+// F3 key
+#define CTLSEQS_KEY_F3()     CTLSEQS_SS3 "R"
+// F4 key
+#define CTLSEQS_KEY_F4()     CTLSEQS_SS3 "S"
+// F5 key
+#define CTLSEQS_KEY_F5()     CTLSEQS_CSI "15~"
+// F6 key
+#define CTLSEQS_KEY_F6()     CTLSEQS_CSI "17~"
+// F7 key
+#define CTLSEQS_KEY_F7()     CTLSEQS_CSI "18~"
+// F8 key
+#define CTLSEQS_KEY_F8()     CTLSEQS_CSI "19~"
+// F9 key
+#define CTLSEQS_KEY_F9()     CTLSEQS_CSI "20~"
+// F10 key
+#define CTLSEQS_KEY_F10()    CTLSEQS_CSI "21~"
+// F11 key
+#define CTLSEQS_KEY_F11()    CTLSEQS_CSI "23~"
+// F12 key
+#define CTLSEQS_KEY_F12()    CTLSEQS_CSI "24~"
 
 #ifdef __cplusplus
 #  include <cstddef>
@@ -381,19 +494,29 @@
 
 /* Placeholders */
 
-#define CTLSEQS_PH_NUM       "\x0e"  // CSI Parameter Bytes, numbers only
-#define CTLSEQS_PH_NUMS      "\x0f"  // CSI Parameter Bytes, multiple numbers separated by semicolon
-#define CTLSEQS_PH_STR       "\x10"  // String, printable characters only
-#define CTLSEQS_PH_CMDSTR    "\x11"  // Command String
-#define CTLSEQS_PH_CSI_PARAM "\x12"  // CSI Parameter Bytes
-#define CTLSEQS_PH_CSI_INTMD "\x13"  // CSI Intermediate Bytes
-#define CTLSEQS_PH_HEXNUM    "\x14"  // Printable characters representing a hexadecimal number
-#define CTLSEQS_PH_CHRSTR    "\x15"  // Character String
+// CSI Parameter Bytes, numbers only
+#define CTLSEQS_PH_NUM       "\x0e"
+// CSI Parameter Bytes, multiple numbers separated by semicolon
+#define CTLSEQS_PH_NUMS      "\x0f"
+// String, printable characters only
+#define CTLSEQS_PH_STR       "\x10"
+// Command String
+#define CTLSEQS_PH_CMDSTR    "\x11"
+// CSI Parameter Bytes
+#define CTLSEQS_PH_CSI_PARAM "\x12"
+// CSI Intermediate Bytes
+#define CTLSEQS_PH_CSI_INTMD "\x13"
+// Printable characters representing a hexadecimal number
+#define CTLSEQS_PH_HEXNUM    "\x14"
+// Character String
+#define CTLSEQS_PH_CHRSTR    "\x15"
 
 /* Reader option flags */
 
-#define CTLSEQS_READER_NO_POLL            (1 << 0)  // Do not poll() before read()
-#define CTLSEQS_READER_SAVE_MATCHED_SEQS  (1 << 1)  // Save successfully matched sequence to buffer
+// Do not poll() before read()
+#define CTLSEQS_READER_NO_POLL           (1 << 0)
+// Save successfully matched sequence to buffer
+#define CTLSEQS_READER_SAVE_MATCHED_SEQS (1 << 1)
 
 /* Function return status codes */
 
@@ -439,28 +562,50 @@ struct ctlseqs_matcher *
 ctlseqs_matcher_init();
 
 int
-ctlseqs_matcher_config(struct ctlseqs_matcher *matcher, struct ctlseqs_matcher_options const *options);
+ctlseqs_matcher_config(
+    struct ctlseqs_matcher               *matcher,
+    struct ctlseqs_matcher_options const *options
+);
 
 void
-ctlseqs_matcher_free(struct ctlseqs_matcher *matcher);
+ctlseqs_matcher_free(
+    struct ctlseqs_matcher *matcher
+);
 
 ssize_t
-ctlseqs_match(struct ctlseqs_matcher const *matcher, char const *str, size_t str_len, union ctlseqs_value *result);
+ctlseqs_match(
+    struct ctlseqs_matcher const *matcher,
+    char                   const *str,
+    size_t                        str_len,
+    union ctlseqs_value          *result
+);
 
 struct ctlseqs_reader *
 ctlseqs_reader_init();
 
 int
-ctlseqs_reader_config(struct ctlseqs_reader *reader, struct ctlseqs_reader_options const *options);
+ctlseqs_reader_config(
+    struct ctlseqs_reader               *reader,
+    struct ctlseqs_reader_options const *options
+);
 
 ssize_t
-ctlseqs_read(struct ctlseqs_reader *reader, struct ctlseqs_matcher const *matcher, int timeout);
+ctlseqs_read(
+    struct ctlseqs_reader        *reader,
+    struct ctlseqs_matcher const *matcher,
+    int                           timeout
+);
 
 void
-ctlseqs_purge(struct ctlseqs_reader *reader, size_t nbytes);
+ctlseqs_purge(
+    struct ctlseqs_reader *reader,
+    size_t                 nbytes
+);
 
 void
-ctlseqs_reader_free(struct ctlseqs_reader *reader);
+ctlseqs_reader_free(
+    struct ctlseqs_reader *reader
+);
 
 #ifdef __cplusplus
 }

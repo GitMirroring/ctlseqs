@@ -159,142 +159,196 @@ struct ctlseqs_reader {
 };
 
 ctlseqs_hot static inline int
-ctlseqs_poll(struct pollfd *pollfd, int timeout)
-{
+ctlseqs_poll(
+    struct pollfd *pollfd,
+    int            timeout
+) {
     int nevents = poll(pollfd, 1, timeout);
-    if (nevents == -1) {
-        return errno == EINTR ? CTLSEQS_INTR : CTLSEQS_ERROR;
-    }
-    if (nevents == 0) {
+    switch (nevents) {
+      case 0:
         return CTLSEQS_TIMEOUT;
+      case 1:
+        if (ctlseqs_likely(pollfd->revents & POLLIN)) {
+            return CTLSEQS_OK;
+        } else if (pollfd->revents & POLLHUP) {
+            return CTLSEQS_EOF;
+        } else {
+            return CTLSEQS_ERROR;
+        }
+      default:
+        if (errno == EINTR) {
+            return CTLSEQS_INTR;
+        } else {
+            return CTLSEQS_ERROR;
+        }
     }
-    if (ctlseqs_likely(pollfd->revents & POLLIN)) {
-        return CTLSEQS_OK;
-    }
-    return pollfd->revents & POLLHUP ? CTLSEQS_EOF : CTLSEQS_ERROR;
 }
 
 ctlseqs_hot static inline int
-ctlseqs_do_read(struct ctlseqs_reader *reader)
-{
+ctlseqs_do_read(
+    struct ctlseqs_reader *reader
+) {
     size_t offset = reader->buf_start + reader->last_idx;
-    ssize_t nbytes = read(reader->pollfd.fd, reader->rbuf + offset, reader->readlen - offset);
-    if (ctlseqs_unlikely(nbytes == -1)) {
+    ssize_t nbytes = read(
+        reader->pollfd.fd,
+        reader->rbuf + offset,
+        reader->readlen - offset
+    );
+    switch (nbytes) {
+      case -1:
         if (errno == EAGAIN || errno == EWOULDBLOCK) {
             return CTLSEQS_TIMEOUT;
+        } else if (errno == EINTR) {
+            return CTLSEQS_INTR;
+        } else {
+            return CTLSEQS_ERROR;
         }
-        return errno == EINTR ? CTLSEQS_INTR : CTLSEQS_ERROR;
-    }
-    if (ctlseqs_unlikely(nbytes == 0)) {
+      case 0:
         return CTLSEQS_EOF;
+      default:
+        reader->buf_end += nbytes;
+        return CTLSEQS_OK;
     }
-    reader->buf_end += nbytes;
-    return CTLSEQS_OK;
 }
 
 ctlseqs_hot static enum ctlseqs_state
-ctlseqs_state_transition(enum ctlseqs_state state, char ch)
-{
+ctlseqs_state_transition(
+    enum ctlseqs_state state,
+    char               ch
+) {
     switch (state) {
-        case ctlseqs_state_none:
-            return ch == 0x1b ? ctlseqs_state_esc : ctlseqs_state_err;
-        case ctlseqs_state_esc:
-            switch (ch) {
-                case '[':
-                    return ctlseqs_state_csi;
-                case 'N':
-                case 'O':
-                    return ctlseqs_state_ss;
-                case 'P':
-                case ']':
-                case '_':
-                case '^':
-                    return ctlseqs_state_cmdstr;
-                case 'X':
-                    return ctlseqs_state_ctlstr;
-                default:
-                    return (ch >= ' ' && ch <= '~') ? ctlseqs_state_done : ctlseqs_state_err;
-            }
-        case ctlseqs_state_csi:
-            if (ch >= '0' && ch <= '?') {
-                return state;
-            } else if (ch >= ' ' && ch <= '/') {
-                return ctlseqs_state_csi_intmd;
-            }
-            return (ch >= '@' && ch <= '~') ? ctlseqs_state_done : ctlseqs_state_err;
-        case ctlseqs_state_csi_intmd:
-            if (ch >= ' ' && ch <= '/') {
-                return state;
-            }
-            return (ch >= '@' && ch <= '~') ? ctlseqs_state_done : ctlseqs_state_err;
-        case ctlseqs_state_cmdstr:
-            if (ch == 0x1b) {
-                return ctlseqs_state_str_end;
-            } else if (ch < 0x08 || ch > '~' || (ch > 0x0d && ch < ' ')) {
+      case ctlseqs_state_none:
+        if (ch == 0x1b) {
+            return ctlseqs_state_esc;
+        } else {
+            return ctlseqs_state_err;
+        }
+      case ctlseqs_state_esc:
+        switch (ch) {
+          case '[':
+            return ctlseqs_state_csi;
+          case 'N':
+          case 'O':
+            return ctlseqs_state_ss;
+          case 'P':
+          case ']':
+          case '_':
+          case '^':
+            return ctlseqs_state_cmdstr;
+          case 'X':
+            return ctlseqs_state_ctlstr;
+          default:
+            if (ch >= ' ' && ch <= '~') {
+                return ctlseqs_state_done;
+            } else {
                 return ctlseqs_state_err;
             }
+        }
+      case ctlseqs_state_csi:
+        if (ch >= '0' && ch <= '?') {
             return state;
-        case ctlseqs_state_ss:
-            return (ch >= ' ' && ch <= '~') ? ctlseqs_state_done : ctlseqs_state_err;
-        case ctlseqs_state_ctlstr:
-            return ch == 0x1b ? ctlseqs_state_str_end : state;
-        case ctlseqs_state_str_end:
-            return ch == '\\' ? ctlseqs_state_done : ctlseqs_state_err;
-        default:
-            ctlseqs_unreachable();
+        } else if (ch >= ' ' && ch <= '/') {
+            return ctlseqs_state_csi_intmd;
+        } else if (ch >= '@' && ch <= '~') {
+            return ctlseqs_state_done;
+        } else {
+            return ctlseqs_state_err;
+        }
+      case ctlseqs_state_csi_intmd:
+        if (ch >= ' ' && ch <= '/') {
             return state;
+        } else if (ch >= '@' && ch <= '~') {
+            return ctlseqs_state_done;
+        } else {
+            return ctlseqs_state_err;
+        }
+      case ctlseqs_state_cmdstr:
+        if (ch == 0x1b) {
+            return ctlseqs_state_str_end;
+        } else if (ch < 0x08 || ch > '~' || (ch > 0x0d && ch < ' ')) {
+            return ctlseqs_state_err;
+        } else {
+            return state;
+        }
+      case ctlseqs_state_ss:
+        if (ch >= ' ' && ch <= '~') {
+            return ctlseqs_state_done;
+        } else {
+            return ctlseqs_state_err;
+        }
+      case ctlseqs_state_ctlstr:
+        if (ch == 0x1b) {
+            return ctlseqs_state_str_end;
+        } else {
+            return state;
+        }
+      case ctlseqs_state_str_end:
+        if (ch == '\\') {
+            return ctlseqs_state_done;
+        } else {
+            return ctlseqs_state_err;
+        }
+      default:
+        ctlseqs_unreachable();
+        return state;
     }
 }
 
 ctlseqs_hot static char const *
-ctlseqs_fetch_value(char const *seq, int type, union ctlseqs_value **buf)
-{
+ctlseqs_fetch_value(
+    char const           *seq,
+    int                   type,
+    union ctlseqs_value **buf
+) {
     size_t cnt;
     unsigned long num;
     char *endptr = NULL;
     union ctlseqs_value *buf_val = *buf;
     switch (type) {
-        case ctlseqs_ph_num:
-            CTLSEQS_VALUE_NUM(10);
-        case ctlseqs_ph_nums:
-            for (cnt = 1; ; ++cnt) {
-                errno = 0;
-                num = strtoul(seq, &endptr, 10);
-                if (errno || seq == endptr) {
-                    return NULL;
-                }
-                buf_val[cnt].num = num;
-                if (endptr[0] != ';') {
-                    break;
-                }
-                seq = endptr + 1;
+      case ctlseqs_ph_num:
+        CTLSEQS_VALUE_NUM(10);
+      case ctlseqs_ph_nums:
+        for (cnt = 1; ; ++cnt) {
+            errno = 0;
+            num = strtoul(seq, &endptr, 10);
+            if (errno || seq == endptr) {
+                return NULL;
             }
-            buf_val[0].len = cnt;
-            *buf += cnt + 1;
-            return endptr;
-        case ctlseqs_ph_str:
-            CTLSEQS_VALUE_STR(num < ' ' || num > '~');
-        case ctlseqs_ph_cmdstr:
-            CTLSEQS_VALUE_STR(num < 0x08 || num > '~' || (num > 0x0d && num < ' '));
-        case ctlseqs_ph_csi_param:
-            CTLSEQS_VALUE_STR(num < '0' || num > '?');
-        case ctlseqs_ph_csi_intmd:
-            CTLSEQS_VALUE_STR(num < ' ' || num > '/');
-        case ctlseqs_ph_hexnum:
-            CTLSEQS_VALUE_NUM(16);
-        case ctlseqs_ph_chrstr:
-            CTLSEQS_VALUE_STR(num > 0x7f);
-        default:
-            ctlseqs_unreachable();
-            return NULL;
+            buf_val[cnt].num = num;
+            if (endptr[0] != ';') {
+                break;
+            }
+            seq = endptr + 1;
+        }
+        buf_val[0].len = cnt;
+        *buf += cnt + 1;
+        return endptr;
+      case ctlseqs_ph_str:
+        CTLSEQS_VALUE_STR(num < ' ' || num > '~');
+      case ctlseqs_ph_cmdstr:
+        CTLSEQS_VALUE_STR(num < 0x08 || num > '~' || num > 0x0d && num < ' ');
+      case ctlseqs_ph_csi_param:
+        CTLSEQS_VALUE_STR(num < '0' || num > '?');
+      case ctlseqs_ph_csi_intmd:
+        CTLSEQS_VALUE_STR(num < ' ' || num > '/');
+      case ctlseqs_ph_hexnum:
+        CTLSEQS_VALUE_NUM(16);
+      case ctlseqs_ph_chrstr:
+        CTLSEQS_VALUE_STR(num > 0x7f);
+      default:
+        ctlseqs_unreachable();
+        return NULL;
     }
 }
 
 ctlseqs_hot static ssize_t
-ctlseqs_match_pattern(struct ctlseqs_matcher const *matcher, struct ctlseqs_match_args const *args)
-{
+ctlseqs_match_pattern(
+    struct ctlseqs_matcher    const *matcher,
+    struct ctlseqs_match_args const *args
+) {
     struct ctlseqs_trie_node const *old_node, empty_node = { 0 };
-    struct ctlseqs_match_ctx match_stack[matcher->match_stack_size], match_ctx = {
+    struct ctlseqs_match_ctx match_stack[matcher->match_stack_size];
+    struct ctlseqs_match_ctx match_ctx = {
         .node   = matcher == NULL ? &empty_node : &matcher->root,
         .seq    = args->seq + 1,
         .result = args->result + (args->save_seq ? 2 : 0),
@@ -303,13 +357,14 @@ ctlseqs_match_pattern(struct ctlseqs_matcher const *matcher, struct ctlseqs_matc
     while (true) {
         match_ctx.value = match_ctx.node->value;
         if (match_ctx.value == -1) {
-            match_character:
-            match_ctx.node = match_ctx.node->children[(unsigned)match_ctx.seq++[0]];
+          match_character:
+            match_ctx.node
+                = match_ctx.node->children[(unsigned)match_ctx.seq++[0]];
             if (match_ctx.node == NULL) {
                 break;
             }
         } else if (match_ctx.value < -1) {
-            match_placeholder:
+          match_placeholder:
             old_node = match_ctx.node;
             match_ctx.node = match_ctx.node->children[-match_ctx.value];
             struct ctlseqs_trie_node *next_node = match_ctx.node->next;
@@ -319,7 +374,11 @@ ctlseqs_match_pattern(struct ctlseqs_matcher const *matcher, struct ctlseqs_matc
                 .seq    = match_ctx.seq,
                 .result = match_ctx.result,
             };
-            match_ctx.seq = ctlseqs_fetch_value(match_ctx.seq, -match_ctx.value, &match_ctx.result);
+            match_ctx.seq = ctlseqs_fetch_value(
+                match_ctx.seq,
+                -match_ctx.value,
+                &match_ctx.result
+            );
             if (match_ctx.seq == NULL) {
                 break;
             }
@@ -340,8 +399,10 @@ ctlseqs_match_pattern(struct ctlseqs_matcher const *matcher, struct ctlseqs_matc
 }
 
 ctlseqs_hot static inline ssize_t
-ctlseqs_do_match(struct ctlseqs_matcher const *matcher, struct ctlseqs_match_args *args)
-{
+ctlseqs_do_match(
+    struct ctlseqs_matcher const *matcher,
+    struct ctlseqs_match_args    *args
+) {
     ssize_t retval = CTLSEQS_PARTIAL;
     char const *seq = args->seq;
     size_t idx, len = args->seq_len;
@@ -374,8 +435,10 @@ ctlseqs_do_match(struct ctlseqs_matcher const *matcher, struct ctlseqs_match_arg
 }
 
 ctlseqs_hot static ssize_t
-ctlseqs_reader_match(struct ctlseqs_reader *reader, struct ctlseqs_matcher const *matcher)
-{
+ctlseqs_reader_match(
+    struct ctlseqs_reader        *reader,
+    struct ctlseqs_matcher const *matcher
+) {
     struct ctlseqs_match_args args = {
         .seq      = reader->rbuf + reader->buf_start,
         .seq_len  = reader->buf_end - reader->buf_start,
@@ -387,17 +450,25 @@ ctlseqs_reader_match(struct ctlseqs_reader *reader, struct ctlseqs_matcher const
     ssize_t retval = ctlseqs_do_match(matcher, &args);
     if (retval == CTLSEQS_PARTIAL) {
         reader->last_idx = args.result_idx;
-        if (ctlseqs_unlikely(reader->buf_start + args.result_idx == reader->readlen)) {
+        if (ctlseqs_unlikely(
+            reader->buf_start + args.result_idx == reader->readlen
+        )) {
             // Buffer is full but a match is still pending.
-            // This may happen when the reader's maxlen option is not large enough to hold a sequence,
+            // This may happen when the reader's maxlen option is not
+            // large enough to hold a sequence,
             // or when the the sequences are produced faster than consumed.
             if (reader->buf_start > reader->readlen / 2) {
-                memcpy(reader->rbuf, reader->rbuf + reader->buf_start, args.result_idx);
+                memcpy(
+                    reader->rbuf,
+                    reader->rbuf + reader->buf_start,
+                    args.result_idx
+                );
                 reader->buf_start = 0;
                 reader->buf_end = args.result_idx;
             } else {
-                // We could memmove() here, but having a buffer no larger than twice the size of a sequence
-                // is hardly what a normal program would desire.
+                // We could memmove() here, but having a buffer no larger than
+                // twice the size of a sequence is hardly what a normal program
+                // would desire.
                 retval = CTLSEQS_NOMEM;
             }
         }
@@ -409,7 +480,11 @@ ctlseqs_reader_match(struct ctlseqs_reader *reader, struct ctlseqs_matcher const
             reader->buf_end = 0;
         }
     }
-    reader->state = args.state >= ctlseqs_state_done ? ctlseqs_state_none : args.state;
+    if (args.state >= ctlseqs_state_done) {
+        reader->state = ctlseqs_state_none;
+    } else {
+        reader->state = args.state;
+    }
     return retval;
 }
 
@@ -428,10 +503,13 @@ ctlseqs_matcher_init()
 }
 
 int
-ctlseqs_matcher_config(struct ctlseqs_matcher *matcher, struct ctlseqs_matcher_options const *options)
-{
+ctlseqs_matcher_config(
+    struct ctlseqs_matcher               *matcher,
+    struct ctlseqs_matcher_options const *options
+) {
     size_t node_idx = 0, max_format_size = 0;
-    struct ctlseqs_trie_node *node_pool = matcher->node_pools[matcher->pool_idx];
+    struct ctlseqs_trie_node *node_pool
+        = matcher->node_pools[matcher->pool_idx];
     matcher->root = (struct ctlseqs_trie_node) { .value = -1 };
     for (size_t i = 0; i < options->npatterns; ++i) {
         char const *pattern = options->patterns[i];
@@ -452,10 +530,14 @@ ctlseqs_matcher_config(struct ctlseqs_matcher *matcher, struct ctlseqs_matcher_o
                 continue;
             }
             if (ctlseqs_unlikely(++node_idx >= matcher->pool_size)) {
-                if (ctlseqs_unlikely(matcher->pool_idx >= CTLSEQS_TRIE_NODE_POOL_MAX_NUM - 1)) {
+                if (ctlseqs_unlikely(
+                    matcher->pool_idx >= CTLSEQS_TRIE_NODE_POOL_MAX_NUM - 1
+                )) {
                     return CTLSEQS_NOMEM;
                 }
-                node_pool = malloc(sizeof(struct ctlseqs_trie_node) * matcher->pool_size * 2);
+                node_pool = malloc(
+                    sizeof(struct ctlseqs_trie_node) * matcher->pool_size * 2
+                );
                 if (ctlseqs_unlikely(node_pool == NULL)) {
                     return CTLSEQS_NOMEM;
                 }
@@ -464,16 +546,23 @@ ctlseqs_matcher_config(struct ctlseqs_matcher *matcher, struct ctlseqs_matcher_o
                 matcher->pool_size *= 2;
             }
             old_node->children[ch] = node = node_pool + node_idx;
+            ssize_t placeholder;
+            if (ch < ctlseqs_ph_begin || ch >= ctlseqs_ph_end) {
+                placeholder = 0;
+            } else {
+                placeholder = ch;
+            }
             *node = (struct ctlseqs_trie_node) {
-                .value = -1,  // Value -1 indicates that there's no match on current node.
-                .placeholder = ch < ctlseqs_ph_begin || ch >= ctlseqs_ph_end ? 0 : ch,
+                // Value -1 indicates that there's no match on current node.
+                .value       = -1,  
+                .placeholder = placeholder,
             };
-            if (node->placeholder == 0) {
+            if (placeholder == 0) {
                 continue;
             }
             if (old_node->value < -1) {
-                // Node with multiple placeholders contains negated offset of the child node
-                // which is the head of the linked list.
+                // Node with multiple placeholders contains negated offset of
+                // the child node which is the head of the linked list.
                 node->next = old_node->children[-old_node->value];
             }
             old_node->value = -ch;
@@ -484,8 +573,12 @@ ctlseqs_matcher_config(struct ctlseqs_matcher *matcher, struct ctlseqs_matcher_o
 }
 
 ctlseqs_hot ssize_t
-ctlseqs_match(struct ctlseqs_matcher const *matcher, char const *str, size_t str_len, union ctlseqs_value *result)
-{
+ctlseqs_match(
+    struct ctlseqs_matcher const *matcher,
+    char                   const *str,
+    size_t                        str_len,
+    union ctlseqs_value          *result
+) {
     struct ctlseqs_match_args args = {
         .seq      = str,
         .seq_len  = str_len,
@@ -493,7 +586,7 @@ ctlseqs_match(struct ctlseqs_matcher const *matcher, char const *str, size_t str
         .save_seq = true,
     };
     ssize_t retval;
-    try_match:
+  try_match:
     retval = ctlseqs_do_match(matcher, &args);
     if (retval == CTLSEQS_NOSEQ) {
         size_t result_len = args.result[0].len;
@@ -507,8 +600,9 @@ ctlseqs_match(struct ctlseqs_matcher const *matcher, char const *str, size_t str
 }
 
 ctlseqs_cold void
-ctlseqs_matcher_free(struct ctlseqs_matcher *matcher)
-{
+ctlseqs_matcher_free(
+    struct ctlseqs_matcher *matcher
+) {
     if (ctlseqs_likely(matcher != NULL)) {
         for (size_t idx = 1; idx <= matcher->pool_idx; ++idx) {
             free(matcher->node_pools[idx]);
@@ -528,8 +622,10 @@ ctlseqs_reader_init()
 }
 
 int
-ctlseqs_reader_config(struct ctlseqs_reader *reader, struct ctlseqs_reader_options const *options)
-{
+ctlseqs_reader_config(
+    struct ctlseqs_reader               *reader,
+    struct ctlseqs_reader_options const *options
+) {
     size_t const readlen = options->maxlen;
     if (reader->readlen != readlen) {
         if (readlen < reader->buf_end) {
@@ -553,8 +649,11 @@ ctlseqs_reader_config(struct ctlseqs_reader *reader, struct ctlseqs_reader_optio
 }
 
 ctlseqs_hot ssize_t
-ctlseqs_read(struct ctlseqs_reader *reader, struct ctlseqs_matcher const *matcher, int timeout)
-{
+ctlseqs_read(
+    struct ctlseqs_reader        *reader,
+    struct ctlseqs_matcher const *matcher,
+    int                           timeout
+) {
     ssize_t result;
     // Whether we have read more than we could match in the preview call.
     if (reader->state == ctlseqs_state_none && reader->buf_start != 0) {
@@ -571,14 +670,20 @@ ctlseqs_read(struct ctlseqs_reader *reader, struct ctlseqs_matcher const *matche
     }
     result = ctlseqs_do_read(reader);
     if (ctlseqs_unlikely(result < 0)) {
-        return reader->state == ctlseqs_state_none ? result : CTLSEQS_PARTIAL;
+        if (reader->state == ctlseqs_state_none) {
+            return result;
+        } else {
+            return CTLSEQS_PARTIAL;
+        }
     }
     return ctlseqs_reader_match(reader, matcher);
 }
 
 void
-ctlseqs_purge(struct ctlseqs_reader *reader, size_t nbytes)
-{
+ctlseqs_purge(
+    struct ctlseqs_reader *reader,
+    size_t                 nbytes
+) {
     if (ctlseqs_unlikely(nbytes == 0)) {
         return;
     }
@@ -592,8 +697,9 @@ ctlseqs_purge(struct ctlseqs_reader *reader, size_t nbytes)
 }
 
 ctlseqs_cold void
-ctlseqs_reader_free(struct ctlseqs_reader *reader)
-{
+ctlseqs_reader_free(
+    struct ctlseqs_reader *reader
+) {
     if (ctlseqs_likely(reader != NULL)) {
         free(reader->rbuf);
         free(reader);

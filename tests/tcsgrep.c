@@ -50,8 +50,8 @@
 #define DEFARGS_(nargs, ...) CONCAT_(nargs)(__VA_ARGS__)
 
 #define DEFSEQ_NOARGS(name)  { #name, CTLSEQS_##name(), "" }
-#define DEFSEQ(name, ...)    \
-    { #name, CTLSEQS_##name(__VA_ARGS__), DEFARGS_(COUNT_ARGS_(__VA_ARGS__), __VA_ARGS__) }
+#define DEFSEQ(name, ...)    { #name, CTLSEQS_##name(__VA_ARGS__),  \
+    DEFARGS_(COUNT_ARGS_(__VA_ARGS__), __VA_ARGS__) }
 
 #define DEFAULT_MAX_BUFFER_LEN 4096
 
@@ -74,14 +74,18 @@ struct tcsgrep_ctx {
 };
 
 static inline void
-print_error(struct tcsgrep_ctx const *ctx, char const *msg)
-{
+print_error(
+    struct tcsgrep_ctx const *ctx,
+    char               const *msg
+) {
     fprintf(ctx->err_file, "%s: [error] %s.\n", ctx->prog_name, msg);
 }
 
 static inline bool
-parse_int(char const *str, int *dest)
-{
+parse_int(
+    char const *str,
+    int        *dest
+) {
     errno = 0;
     unsigned long result = strtoul(str, NULL, 10);
     if (errno || result > 4096) {
@@ -92,8 +96,10 @@ parse_int(char const *str, int *dest)
 }
 
 static inline void
-print_char(struct tcsgrep_ctx const *ctx, int ch)
-{
+print_char(
+    struct tcsgrep_ctx const *ctx,
+    int                       ch
+) {
     static char const *ascii_table[] = {
         "NUL", "SOH", "STX", "ETX", "EOT", "ENQ", "ACK", "BEL",
         "BS",  "HT",  "LF",  "VT",  "FF",  "CR",  "SO",  "SI",
@@ -114,8 +120,12 @@ print_char(struct tcsgrep_ctx const *ctx, int ch)
 }
 
 static void
-print_generic_seq(struct tcsgrep_ctx const *ctx, char const *header, union ctlseqs_value const *result, bool newline)
-{
+print_generic_seq(
+    struct tcsgrep_ctx  const *ctx,
+    char                const *header,
+    union ctlseqs_value const *result,
+    bool                       newline
+) {
     size_t length = result[0].len;
     char const *seq = result[1].str;
     fprintf(ctx->out_file, "%s %zu", header, length);
@@ -129,9 +139,9 @@ print_generic_seq(struct tcsgrep_ctx const *ctx, char const *header, union ctlse
 
 static void
 print_matching_seq(
-    struct tcsgrep_ctx const      *ctx,
+    struct tcsgrep_ctx      const *ctx,
     struct tcsgrep_sequence const *seq,
-    union ctlseqs_value const     *result,
+    union ctlseqs_value     const *result,
     bool                           verbose
 ) {
     if (verbose) {
@@ -148,7 +158,8 @@ print_matching_seq(
                 fprintf(ctx->out_file, " %lu", result[idx].num);
                 break;
             case 0x10:  // CTLSEQS_PH_STR
-                fprintf(ctx->out_file, " %.*s", (int)result[idx].len, result[idx + 1].str);
+                fprintf(ctx->out_file, " %.*s",
+                    (int)result[idx].len, result[idx + 1].str);
                 break;
             case 0x0f:  // CTLSEQS_PH_NUMS
                 for (size_t i = 1; i <= result[idx].len; ++i) {
@@ -161,8 +172,10 @@ print_matching_seq(
 }
 
 int
-main(int argc, char **argv)
-{
+main(
+    int    argc,
+    char **argv
+) {
     struct tcsgrep_ctx ctx = {
         .prog_name = argv[0],
         .out_file  = stdout,
@@ -175,28 +188,29 @@ main(int argc, char **argv)
     int opt;
     while (-1 != (opt = getopt(argc, argv, "t:l:pv"))) {
         switch (opt) {
-            case 't':
-                if (!parse_int(optarg, &ctx.timeout)) {
-                    print_error(&ctx, "invalid timeout option");
-                    return 1;
-                }
-                break;
-            case 'l':
-                if (!parse_int(optarg, &ctx.limit)) {
-                    print_error(&ctx, "invalid limit option");
-                    return 1;
-                }
-                break;
-            case 'p':
-                ctx.purge_long_seqs = true;
-                break;
-            case 'v':
-                ctx.verbose = true;
-                break;
-            case '?':
-            default:
-                fprintf(ctx.out_file, "%s\n", "Usage: tcsgrep [-t timeout] [-l limit] [-pv]");
+          case 't':
+            if (!parse_int(optarg, &ctx.timeout)) {
+                print_error(&ctx, "invalid timeout option");
                 return 1;
+            }
+            break;
+          case 'l':
+            if (!parse_int(optarg, &ctx.limit)) {
+                print_error(&ctx, "invalid limit option");
+                return 1;
+            }
+            break;
+          case 'p':
+            ctx.purge_long_seqs = true;
+            break;
+          case 'v':
+            ctx.verbose = true;
+            break;
+          case '?':
+          default:
+            fprintf(ctx.out_file, "%s\n",
+                "Usage: tcsgrep [-t timeout] [-l limit] [-pv]");
+            return 1;
         }
     }
 
@@ -257,7 +271,8 @@ main(int argc, char **argv)
         DEFSEQ(SU, CTLSEQS_PH_NUM),
         DEFSEQ(XTSMGRAPHICS, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUMS),
         DEFSEQ(SD, CTLSEQS_PH_NUM),
-        DEFSEQ(XTHIMOUSE, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
+        DEFSEQ(XTHIMOUSE, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM,
+            CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
         DEFSEQ(XTRMTITLE, CTLSEQS_PH_STR),
         DEFSEQ(ECH, CTLSEQS_PH_NUM),
         DEFSEQ(CBT, CTLSEQS_PH_NUM),
@@ -293,34 +308,43 @@ main(int argc, char **argv)
         DEFSEQ(DECSCA, CTLSEQS_PH_NUM),
         DEFSEQ(DECSTBM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
         DEFSEQ(XTRESTORE, CTLSEQS_PH_NUMS),
-        DEFSEQ(DECCARA, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
+        DEFSEQ(DECCARA, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM,
+            CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
         DEFSEQ_NOARGS(SCOSC),
         DEFSEQ(DECSLRM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
         DEFSEQ(XTSAVE, CTLSEQS_PH_NUMS),
         DEFSEQ(XTWINOPS, CTLSEQS_PH_NUMS),
         DEFSEQ(XTSMTITLE, CTLSEQS_PH_NUMS),
         DEFSEQ(DECSWBV, CTLSEQS_PH_NUM),
-        DEFSEQ(DECRARA, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
+        DEFSEQ(DECRARA, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM,
+            CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
         DEFSEQ_NOARGS(SCORC),
         DEFSEQ(DECSMBV, CTLSEQS_PH_NUM),
-        DEFSEQ(DECCRA, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM,
-            CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
+        DEFSEQ(DECCRA,
+            CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM,
+            CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
         DEFSEQ(DECRQPSR, CTLSEQS_PH_NUM),
-        DEFSEQ(DECEFR, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
+        DEFSEQ(DECEFR,
+            CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
         DEFSEQ(DECREQTPARM, CTLSEQS_PH_NUM),
-        DEFSEQ(DECEFR, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
+        DEFSEQ(DECEFR,
+            CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
         DEFSEQ(DECREQTPARM, CTLSEQS_PH_NUM),
         DEFSEQ(DECSACE, CTLSEQS_PH_NUM),
-        DEFSEQ(DECFRA, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
-        DEFSEQ(XTCHECKSUM, CTLSEQS_PH_NUM),
-        DEFSEQ(DECRQCRA, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM,
+        DEFSEQ(DECFRA, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM,
             CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
+        DEFSEQ(XTCHECKSUM, CTLSEQS_PH_NUM),
+        DEFSEQ(DECRQCRA, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM,
+            CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
         DEFSEQ(DECELR, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
-        DEFSEQ(DECERA, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
+        DEFSEQ(DECERA,
+            CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
         DEFSEQ(DECSLE, CTLSEQS_PH_NUMS),
         DEFSEQ(XTPUSHSGR, CTLSEQS_PH_NUMS),
-        DEFSEQ(DECSERA, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
-        DEFSEQ(XTREPORTSGR, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
+        DEFSEQ(DECSERA,
+            CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
+        DEFSEQ(XTREPORTSGR,
+            CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
         DEFSEQ(DECSCPP, CTLSEQS_PH_NUM),
         DEFSEQ_NOARGS(DECRQLP),
         DEFSEQ(DECSNLS, CTLSEQS_PH_NUM),
@@ -332,7 +356,8 @@ main(int argc, char **argv)
         DEFSEQ(RESP_XTGETXRES, CTLSEQS_PH_NUM, CTLSEQS_PH_STR),
         DEFSEQ(RESP_XTGETTCAP, CTLSEQS_PH_NUM, CTLSEQS_PH_STR),
         DEFSEQ(RESP_PRIMARY_DA, CTLSEQS_PH_NUMS),
-        DEFSEQ(RESP_SECONDARY_DA, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
+        DEFSEQ(RESP_SECONDARY_DA,
+            CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
         DEFSEQ(RESP_DECXCPR, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
         DEFSEQ(RESP_DSR, CTLSEQS_PH_NUMS),
         DEFSEQ(RESP_DECRQM_ANSI, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
@@ -341,7 +366,8 @@ main(int argc, char **argv)
         DEFSEQ(RESP_DECCIR, CTLSEQS_PH_STR),
         DEFSEQ(RESP_DECTABSR, CTLSEQS_PH_STR),
         DEFSEQ(RESP_DECRQCRA, CTLSEQS_PH_NUM, CTLSEQS_PH_STR),
-        DEFSEQ(RESP_DECRQLP, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
+        DEFSEQ(RESP_DECRQLP, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM, CTLSEQS_PH_NUM,
+            CTLSEQS_PH_NUM, CTLSEQS_PH_NUM),
         DEFSEQ_NOARGS(KEY_UP),
         DEFSEQ_NOARGS(KEY_DOWN),
         DEFSEQ_NOARGS(KEY_RIGHT),
@@ -413,50 +439,50 @@ main(int argc, char **argv)
     while (true) {
         ssize_t retval = ctlseqs_read(reader, matcher, ctx.timeout);
         switch (retval) {
-            case CTLSEQS_ERROR:
-                print_error(&ctx, "unexpected error");
+          case CTLSEQS_ERROR:
+            print_error(&ctx, "unexpected error");
+            status = 1;
+            goto terminate;
+          case CTLSEQS_TIMEOUT:
+            fprintf(ctx.out_file, "TIMEOUT\n");
+            status = 1;
+            goto terminate;
+          case CTLSEQS_INTR:
+            fprintf(ctx.out_file, "INTR\n");
+            break;
+          case CTLSEQS_EOF:
+            fprintf(ctx.out_file, "EOF\n");
+            goto terminate;
+          case CTLSEQS_PARTIAL:
+            if (ctx.verbose) {
+                print_generic_seq(&ctx, "PARTIAL", result, true);
+            }
+            break;
+          case CTLSEQS_NOMATCH:
+            print_generic_seq(&ctx, "NOMATCH", result, true);
+            break;
+          case CTLSEQS_NOMEM:
+            print_generic_seq(&ctx, "NOMEM", result, true);
+            if (ctx.purge_long_seqs) {
+                ctlseqs_purge(reader, result[0].len);
+                break;
+            } else {
                 status = 1;
                 goto terminate;
-            case CTLSEQS_TIMEOUT:
-                fprintf(ctx.out_file, "TIMEOUT\n");
-                status = 1;
+            }
+          case CTLSEQS_NOSEQ:
+            print_generic_seq(&ctx, "NOSEQ", result, true);
+            if (!ctx.not_tty && result[1].str[0] == 0x04) {
                 goto terminate;
-            case CTLSEQS_INTR:
-                fprintf(ctx.out_file, "INTR\n");
-                break;
-            case CTLSEQS_EOF:
-                fprintf(ctx.out_file, "EOF\n");
-                goto terminate;
-            case CTLSEQS_PARTIAL:
-                if (ctx.verbose) {
-                    print_generic_seq(&ctx, "PARTIAL", result, true);
-                }
-                break;
-            case CTLSEQS_NOMATCH:
-                print_generic_seq(&ctx, "NOMATCH", result, true);
-                break;
-            case CTLSEQS_NOMEM:
-                print_generic_seq(&ctx, "NOMEM", result, true);
-                if (ctx.purge_long_seqs) {
-                    ctlseqs_purge(reader, result[0].len);
-                    break;
-                } else {
-                    status = 1;
-                    goto terminate;
-                }
-            case CTLSEQS_NOSEQ:
-                print_generic_seq(&ctx, "NOSEQ", result, true);
-                if (!ctx.not_tty && result[1].str[0] == 0x04) {
-                    goto terminate;
-                }
-                break;
-            default:
-                print_matching_seq(&ctx, &seqs[retval], result, ctx.verbose);
-                break;
+            }
+            break;
+          default:
+            print_matching_seq(&ctx, &seqs[retval], result, ctx.verbose);
+            break;
         }
     }
 
-    terminate:
+  terminate:
     ctlseqs_matcher_free(matcher);
     ctlseqs_reader_free(reader);
     if (!ctx.not_tty) {

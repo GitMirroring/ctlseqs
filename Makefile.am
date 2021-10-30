@@ -6,4 +6,6 @@
 # this notice are preserved. This file is offered as-is, without any warranty.
 # 
 
+ACLOCAL_AMFLAGS = -I m4
+
 SUBDIRS = include src doc man tests examples

@@ -31,7 +31,7 @@ proc tcsgrep_start args {
 
 proc tcsgrep_stop { } {
     global spawn_id
-    send \x04
+    send "\x04"
     expect {
         -ex "NOSEQ 1 EOT\n" { }
         default {
@@ -46,5 +46,5 @@ proc tcsgrep_stop { } {
 
 proc random_int { } {
     set num [ exec od -An -td -N4 /dev/urandom ]
-    return [ expr abs(int($num)) ]
+    return [ expr { abs(int($num)) } ]
 }

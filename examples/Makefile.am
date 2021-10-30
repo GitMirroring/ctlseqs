@@ -6,8 +6,7 @@
 # this notice are preserved. This file is offered as-is, without any warranty.
 # 
 
-AM_CPPFLAGS = -I$(top_srcdir)/include
-
-noinst_PROGRAMS = sixdraw
-sixdraw_SOURCES = sixdraw.c
-sixdraw_LDADD   = $(top_builddir)/src/libctlseqs.la
+noinst_PROGRAMS  = sixdraw
+sixdraw_CPPFLAGS = -I$(top_srcdir)/include
+sixdraw_SOURCES  = sixdraw.c
+sixdraw_LDADD    = $(top_builddir)/src/libctlseqs.la

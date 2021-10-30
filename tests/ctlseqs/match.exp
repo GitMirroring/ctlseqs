@@ -12,16 +12,19 @@ set timeout 2
 set n1 [ random_int ]
 set n2 [ random_int ]
 set n3 [ random_int ]
+set n1_len [ string length $n1 ]
 
-set input { }
-lappend input "$CSI$n1;${n2}H"
-lappend input "$DCS$n1;$n2|$n3$ST" 
-lappend input "$CSI<?${n1}Z"
+set input [ list                                                              \
+    "$CSI$n1;${n2}H"                                                          \
+    "$DCS$n1;$n2|$n3$ST"                                                      \
+    "$CSI<?${n1}Z"                                                            \
+]
 
-set output { }
-lappend output "OK CUP $n1 $n2"
-lappend output "OK DECUDK $n1 $n2 $n3"
-lappend output "NOMATCH [ expr [ string length $n1 ] + 5 ] ESC \[ < ? [ split $n1 {} ] Z"
+set output [ list                                                             \
+    "OK CUP $n1 $n2"                                                          \
+    "OK DECUDK $n1 $n2 $n3"                                                   \
+    "NOMATCH [ expr { $n1_len + 5 } ] ESC \[ < ? [ split $n1 {} ] Z"          \
+]
 
 tcsgrep_start
 

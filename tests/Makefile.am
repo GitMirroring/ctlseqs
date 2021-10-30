@@ -7,12 +7,12 @@
 # 
 
 AUTOMAKE_OPTIONS = dejagnu
-AM_CPPFLAGS      = -I$(top_srcdir)/include
 EXTRA_DIST       = ctlseqs/*.exp init.exp
 
-noinst_PROGRAMS = tcsgrep
-tcsgrep_SOURCES = tcsgrep.c
-tcsgrep_LDADD   = $(top_builddir)/src/libctlseqs.la
+noinst_PROGRAMS  = tcsgrep
+tcsgrep_CPPFLAGS = -I$(top_srcdir)/include
+tcsgrep_SOURCES  = tcsgrep.c
+tcsgrep_LDADD    = $(top_builddir)/src/libctlseqs.la
 
-RUNTESTDEFAULTFLAGS       = TCSGREP_BIN=$(srcdir)/tcsgrep
+RUNTESTDEFAULTFLAGS       = TCSGREP_BIN=$(builddir)/tcsgrep
 EXTRA_DEJAGNU_SITE_CONFIG = $(srcdir)/init.exp
