@@ -15,9 +15,10 @@ steps:
     image: pureos/amber-slim
     commands:
       - apt -y update
-      - apt -y install build-essential autoconf automake libtool autoconf-archive dejagnu texinfo 
+      - apt -y install build-essential autoconf automake libtool
+      - apt -y install autoconf-archive dejagnu texinfo 
       - autoreconf --install
-      - ./configure CFLAGS='-O0 -g -std=c99 -Wall -Wextra -Wpedantic --coverage'
+      - mkdir build && cd build
+      - ../configure CFLAGS='-O0 -g -std=c99 -Wall -Wextra -Wpedantic -Wshadow'
       - make
       - make check
-      - gcov -o src/.libs src/ctlseqs.c

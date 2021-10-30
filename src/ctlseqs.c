@@ -326,7 +326,8 @@ ctlseqs_fetch_value(
       case ctlseqs_ph_str:
         CTLSEQS_VALUE_STR(num < ' ' || num > '~');
       case ctlseqs_ph_cmdstr:
-        CTLSEQS_VALUE_STR(num < 0x08 || num > '~' || num > 0x0d && num < ' ');
+        CTLSEQS_VALUE_STR(
+            num < 0x08 || num > '~' || (num > 0x0d && num < ' '));
       case ctlseqs_ph_csi_param:
         CTLSEQS_VALUE_STR(num < '0' || num > '?');
       case ctlseqs_ph_csi_intmd:
