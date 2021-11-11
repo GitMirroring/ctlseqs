@@ -1,4 +1,4 @@
-.TH CTLSEQS_MATCHER_INIT 3 "Sep 01, 2020" 0.1.0 "ctlseqs Library Manual"
+.TH CTLSEQS_MATCHER_INIT 3 "Sep 01, 2020" 0.1.0 ctlseqs
 .
 .SH NAME
 ctlseqs_matcher_init - initialize control sequence matcher
@@ -12,10 +12,10 @@ ctlseqs_matcher_init - initialize control sequence matcher
 .
 .SH DESCRIPTION
 Creates a control sequence matcher, which can be configured with
-.BR ctlseqs_matcher_config ().
+.BR ctlseqs_matcher_config .
 .PP
-Instance of a control sequence matcher should be freed with
-.BR ctlseqs_matcher_free ().
+Instance of a matcher should be freed with
+.BR ctlseqs_matcher_free .
 .
 .SH RETURN VALUE
 Returns a pointer to opaque type 
@@ -25,7 +25,7 @@ holding the matcher instance.
 If the function fails to allocate sufficient memory, returns NULL.
 .
 .SH COPYRIGHT
-Copyright (c)  2020  CismonX <admin@cismon.net>
+Copyright (c)  2020,2021  CismonX <admin@cismon.net>
 .PP
 Copying and distribution of this file, with or without modification, are permitted in any medium without royalty, provided the copyright notice and this notice are preserved.
 This file is offered as-is, without any warranty.

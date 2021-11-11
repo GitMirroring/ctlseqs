@@ -1,4 +1,4 @@
-.TH CTLSEQS_READER_CONFIG 3 "Sep 01, 2020" 0.1.0 "ctlseqs Library Manual"
+.TH CTLSEQS_READER_CONFIG 3 "Sep 01, 2020" 0.1.0 ctlseqs
 .
 .SH NAME
 ctlseqs_reader_config - configure control sequence reader
@@ -7,8 +7,10 @@ ctlseqs_reader_config - configure control sequence reader
 .nf
 .B #include <ctlseqs.h>
 .PP
-.BI "int ctlseqs_reader_config(struct ctlseqs_reader *" reader ,
-.BI "    struct ctlseqs_reader_options const *" options );
+.B int ctlseqs_reader_config(
+.BI "    struct ctlseqs_reader               *" reader ,
+.BI "    struct ctlseqs_reader_options const *" options
+.B );
 .fi
 .
 .SH DESCRIPTION
@@ -37,7 +39,7 @@ struct ctlseqs_reader_options {
 Field
 .I result
 is the pointer to the buffer where the values extracted from the matching sequence of
-.BR ctlseqs_read ()
+.B ctlseqs_read
 will be stored.
 .PP
 Field
@@ -55,18 +57,18 @@ is the bit mask of multiple boolean options.
 .TP
 .B CTLSEQS_READER_NO_POLL
 In a
-.BR ctlseqs_read ()
+.B ctlseqs_read
 call, do not
-.BR poll ()
+.B poll
 before
-.BR read ().
+.BR read .
 You may want this option enabled if
 .I fd
-is maintained in an event loop.
+is polled elsewhere (e.g. in an event loop).
 .TP
 .B CTLSEQS_READER_SAVE_MATCHED_SEQS
 When a sequence is successfully matched against a pattern during
-.BR ctlseqs_read (),
+.BR ctlseqs_read ,
 save the original sequence to
 .I result
 alongside the extracted values.
@@ -85,7 +87,7 @@ Attempts to change
 value, but data in the internal read buffer will be lost due to truncation, if done so.
 .
 .SH COPYRIGHT
-Copyright (c)  2020  CismonX <admin@cismon.net>
+Copyright (c)  2020,2021  CismonX <admin@cismon.net>
 .PP
 Copying and distribution of this file, with or without modification, are permitted in any medium without royalty, provided the copyright notice and this notice are preserved.
 This file is offered as-is, without any warranty.

@@ -1,4 +1,4 @@
-.TH CTLSEQS_MATCHER_FREE 3 "Sep 01, 2020" 0.1.0 "ctlseqs Library Manual"
+.TH CTLSEQS_MATCHER_FREE 3 "Sep 01, 2020" 0.1.0 ctlseqs
 .
 .SH NAME
 ctlseqs_reader_free - free control sequence reader
@@ -7,14 +7,16 @@ ctlseqs_reader_free - free control sequence reader
 .nf
 .B #include <ctlseqs.h>
 .PP
-.BI "void ctlseqs_reader_free(struct ctlseqs_reader *" reader ");"
+.B void ctlseqs_reader_free(
+.BI "    struct ctlseqs_reader *" reader
+.B );
 .fi
 .
 .SH DESCRIPTION
 Destroys a
 .I reader
 instance created by
-.BR ctlseqs_reader_init ()
+.B ctlseqs_reader_init
 and releases its holding memory.
 .PP
 If
@@ -25,7 +27,7 @@ is NULL, this function has no effect.
 This function has no return values.
 .
 .SH COPYRIGHT
-Copyright (c)  2020  CismonX <admin@cismon.net>
+Copyright (c)  2020,2021  CismonX <admin@cismon.net>
 .PP
 Copying and distribution of this file, with or without modification, are permitted in any medium without royalty, provided the copyright notice and this notice are preserved.
 This file is offered as-is, without any warranty.

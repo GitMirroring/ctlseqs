@@ -1,4 +1,4 @@
-.TH CTLSEQS_READ 3 "Sep 01, 2020" 0.1.0 "ctlseqs Library Manual"
+.TH CTLSEQS_READ 3 "Sep 01, 2020" 0.1.0 ctlseqs
 .
 .SH NAME
 ctlseqs_read - read control sequence
@@ -7,8 +7,11 @@ ctlseqs_read - read control sequence
 .nf
 .B #include <ctlseqs.h>
 .PP
-.BI "ssize_t ctlseqs_read(struct ctlseqs_reader *" reader ,
-.BI "    struct ctlseqs_matcher const *" matcher ", int " timeout );
+.B ssize_t ctlseqs_read(
+.BI "    struct ctlseqs_reader        *" reader ,
+.BI "    struct ctlseqs_matcher const *" matcher ,
+.BI "    int                           " timeout
+.B );
 .fi
 .
 .SH DESCRIPTION
@@ -17,7 +20,7 @@ Attempts to read a control sequence with given
 and match it against the patterns in
 .IR matcher ,
 similar to
-.BR ctlseqs_match() .
+.BR ctlseqs_match .
 .PP
 When match fails, the number of characters read will be stored into the
 .I result
@@ -40,7 +43,7 @@ is enabled, this argument has no effect.
 For a successful match, the extracted values are stored in
 .I result
 like
-.BR ctlseqs_match() ,
+.BR ctlseqs_match ,
 but starting at offset 0 unless
 .B CTLSEQS_READER_SAVE_MATCHED_SEQS
 is enabled.
@@ -83,7 +86,7 @@ An unexpected error occurs during a system call within the function.
 A system call within the function is interrupted by a signal, and no data is read.
 .
 .SH COPYRIGHT
-Copyright (c)  2020  CismonX <admin@cismon.net>
+Copyright (c)  2020,2021  CismonX <admin@cismon.net>
 .PP
 Copying and distribution of this file, with or without modification, are permitted in any medium without royalty, provided the copyright notice and this notice are preserved.
 This file is offered as-is, without any warranty.

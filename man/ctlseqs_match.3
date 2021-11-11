@@ -1,4 +1,4 @@
-.TH CTLSEQS_MATCH 3 "Dec 23, 2020" 0.1.0 "ctlseqs Library Manual"
+.TH CTLSEQS_MATCH 3 "Dec 23, 2020" 0.1.0 ctlseqs
 .
 .SH NAME
 ctlseqs_match - match control sequence
@@ -7,8 +7,12 @@ ctlseqs_match - match control sequence
 .nf
 .B #include <ctlseqs.h>
 .PP
-.BI "ssize_t ctlseqs_match(struct ctlseqs_reader const *" matcher ,
-.BI "    char const *" str ", size_t " str_len ", union ctlseqs_value *" result );
+.B ssize_t ctlseqs_match(
+.BI "    struct ctlseqs_matcher const *" matcher ,
+.BI "    char                   const *" str ,
+.BI "    size_t                        " str_len ,
+.BI "    union ctlseqs_value          *" result
+.B );
 .fi
 .
 .SH DESCRIPTION
@@ -97,7 +101,7 @@ The string can be recognized as part of a control sequence, but is not yet termi
 No valid control sequence is found in the given string.
 .
 .SH COPYRIGHT
-Copyright (c)  2020  CismonX <admin@cismon.net>
+Copyright (c)  2020,2021  CismonX <admin@cismon.net>
 .PP
 Copying and distribution of this file, with or without modification, are permitted in any medium without royalty, provided the copyright notice and this notice are preserved.
 This file is offered as-is, without any warranty.

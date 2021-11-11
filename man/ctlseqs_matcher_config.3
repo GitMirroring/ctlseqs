@@ -1,4 +1,4 @@
-.TH CTLSEQS_MATCHER_CONFIG 3 "Sep 01, 2020" 0.1.0 "ctlseqs Library Manual"
+.TH CTLSEQS_MATCHER_CONFIG 3 "Sep 01, 2020" 0.1.0 ctlseqs
 .
 .SH NAME
 ctlseqs_matcher_config - configure control sequence matcher
@@ -7,8 +7,10 @@ ctlseqs_matcher_config - configure control sequence matcher
 .nf
 .B #include <ctlseqs.h>
 .PP
-.BI "int ctlseqs_matcher_config(struct ctlseqs_matcher *" matcher ,
-.BI "    struct ctlseqs_matcher_options const *" options );
+.B int ctlseqs_matcher_config(
+.BI "    struct ctlseqs_matcher               *" matcher ,
+.BI "    struct ctlseqs_matcher_options const *" options
+.B );
 .fi
 .
 .SH DESCRIPTION

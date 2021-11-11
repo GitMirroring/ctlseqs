@@ -1,4 +1,4 @@
-.TH CTLSEQS_PURGE 3 "Sep 01, 2020" 0.1.0 "ctlseqs Library Manual"
+.TH CTLSEQS_PURGE 3 "Sep 01, 2020" 0.1.0 ctlseqs
 .
 .SH NAME
 ctlseqs_purge - purge read buffer
@@ -7,7 +7,10 @@ ctlseqs_purge - purge read buffer
 .nf
 .B #include <ctlseqs.h>
 .PP
-.BI "void ctlseqs_purge(struct ctlseqs_reader *" reader ", size_t " nbytes );
+.B void ctlseqs_purge(
+.BI "    struct ctlseqs_reader *" reader ,
+.BI "    size_t                 " nbytes
+.B );
 .fi
 .
 .SH DESCRIPTION
@@ -26,7 +29,7 @@ This function has no return values.
 .
 .SH NOTES
 The function is useful when dealing with partial sequences returned by
-.BR ctlseqs_read (),
+.BR ctlseqs_read ,
 whose future completion is not desired.
 .
 .SH COPYRIGHT
