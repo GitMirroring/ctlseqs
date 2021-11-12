@@ -12,7 +12,7 @@ name: default
 
 steps:
   - name: build
-    image: pureos/amber-slim
+    image: pureos/byzantium
     commands:
       - apt -y update
       - apt -y install build-essential autoconf automake libtool
