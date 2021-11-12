@@ -6,5 +6,7 @@
 # this notice are preserved. This file is offered as-is, without any warranty.
 # 
 
+AUTOMAKE_OPTIONS = info-in-builddir
+
 info_TEXINFOS = ctlseqs.texi
 ctlseqs_TEXINFOS = fdl.texi

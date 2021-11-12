@@ -14,5 +14,5 @@ tcsgrep_CPPFLAGS = -I$(top_srcdir)/include
 tcsgrep_SOURCES  = tcsgrep.c
 tcsgrep_LDADD    = $(top_builddir)/src/libctlseqs.la
 
-RUNTESTDEFAULTFLAGS       = TCSGREP_BIN=$(builddir)/tcsgrep
+RUNTESTFLAGS              = TCSGREP_BIN=$(builddir)/tcsgrep
 EXTRA_DEJAGNU_SITE_CONFIG = $(srcdir)/init.exp

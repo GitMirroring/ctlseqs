@@ -179,10 +179,11 @@ decrqm(
         print_error(ctx, "failed to get %s status", name);
         return false;
     }
+    int mode_value = result[1].num;
     if (    result[0].num != mode
-        || (result[1].num != DECRQM_SET && result[1].num != DECRQM_RST)
+        || (mode_value != DECRQM_SET && mode_value != DECRQM_RST)
     ) {
-        print_error(ctx, "%s status not recognizable", name);
+        print_error(ctx, "%s status (%d) not recognizable", name, mode_value);
         return false;
     }
     return true;
@@ -313,7 +314,7 @@ init(
         .fd     = ctx->in_fd,
         .maxlen = 4096,
     };
-    if (ctlseqs_reader_config(ctx->reader, &reader_options) != CTLSEQS_OK) {
+    if (CTLSEQS_OK != ctlseqs_reader_config(ctx->reader, &reader_options)) {
         print_error(ctx, "failed to set reader options");
         return false;
     }

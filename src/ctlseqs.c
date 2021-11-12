@@ -604,12 +604,13 @@ ctlseqs_cold void
 ctlseqs_matcher_free(
     struct ctlseqs_matcher *matcher
 ) {
-    if (ctlseqs_likely(matcher != NULL)) {
-        for (size_t idx = 1; idx <= matcher->pool_idx; ++idx) {
-            free(matcher->node_pools[idx]);
-        }
-        free(matcher);
+    if (ctlseqs_likely(matcher == NULL)) {
+        return;
     }
+    for (size_t idx = 1; idx <= matcher->pool_idx; ++idx) {
+        free(matcher->node_pools[idx]);
+    }
+    free(matcher);
 }
 
 struct ctlseqs_reader *
@@ -701,8 +702,9 @@ ctlseqs_cold void
 ctlseqs_reader_free(
     struct ctlseqs_reader *reader
 ) {
-    if (ctlseqs_likely(reader != NULL)) {
-        free(reader->rbuf);
-        free(reader);
+    if (ctlseqs_unlikely(reader == NULL)) {
+        return;
     }
+    free(reader->rbuf);
+    free(reader);
 }
