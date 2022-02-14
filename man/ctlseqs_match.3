@@ -35,7 +35,8 @@ Argument
 is the buffer where the function stores match results.
 If
 .I str
-contains a control sequence (or part of a control sequence), the length of the sequence is stored in
+contains a control sequence (or part of a control sequence), the length of the
+sequence is stored in
 .I buffer
 at offset 0, and the pointer to the starting ESC character at offset 1.
 Otherwise,
@@ -44,11 +45,13 @@ value at offset 0 and 1 is unspecified.
 .SS Match results
 If the control sequence matches a pattern in
 .IR matcher ,
-a group of values is extracted from the sequence for each placeholder, and stored into
+a group of values is extracted from the sequence for each placeholder, and
+stored into
 .I result
 sequentially, starting at offset 2.
 .PP
-An extracted value can be either a string (not guaranteed to be NUL-terminated), or an unsigned integer, as in
+An extracted value can be either a string (not guaranteed to be
+NUL-terminated), or an unsigned integer, as in
 .BR "union ctlseqs_value" :
 .PP
 .nf
@@ -63,7 +66,8 @@ union ctlseqs_value {
 .in
 .fi
 .PP
-A group can contain one or multiple values, depending on different placeholders:
+A group can contain one or multiple values, depending on different
+placeholders:
 .TP
 .BR CTLSEQS_PH_NUM ", " CTLSEQS_PH_HEXNUM
 The integer is stored in field
@@ -75,7 +79,8 @@ The number of integers is stored in field
 followed by that many integers stored in field
 .IR num .
 .TP
-.BR CTLSEQS_PH_STR ", " CTLSEQS_PH_CMDSTR ", " CTLSEQS_PH_CSI_PARAM ", " CTLSEQS_PH_CSI_INTMD ", " CTLSEQS_PH_CHRSTR
+.BR CTLSEQS_PH_STR ", " CTLSEQS_PH_CMDSTR ", " CTLSEQS_PH_CSI_PARAM ", " \
+    CTLSEQS_PH_CSI_INTMD ", " CTLSEQS_PH_CHRSTR
 The length of the string is stored in field
 .IR len ,
 followed by a pointer to the first character of the string stored in field
@@ -95,7 +100,8 @@ A valid control sequence is found, but fails to match any pattern in
 .IR matcher .
 .TP
 .B CTLSEQS_PARTIAL
-The string can be recognized as part of a control sequence, but is not yet terminated.
+The string can be recognized as part of a control sequence, but is not yet
+terminated.
 .TP
 .B CTLSEQS_NOSEQ
 No valid control sequence is found in the given string.
@@ -103,8 +109,9 @@ No valid control sequence is found in the given string.
 .SH COPYRIGHT
 Copyright (c)  2020,2021  CismonX <admin@cismon.net>
 .PP
-Copying and distribution of this file, with or without modification, are permitted in any medium without royalty, provided the copyright notice and this notice are preserved.
-This file is offered as-is, without any warranty.
+Copying and distribution of this file, with or without modification, are
+permitted in any medium without royalty, provided the copyright notice and
+this notice are preserved.  This file is offered as-is, without any warranty.
 .
 .SH SEE ALSO
 .BR ctlseqs_matcher_config (3)

@@ -10,8 +10,7 @@ ctlseqs
 =======
 
   The ctlseqs library provides C API for handling ECMA-35/ECMA-48 compatible
-  control functions, which is commonly used for communication between terminal
-  emulators and text-based programs.
+  control functions.
 
   ctlseqs is free software, licensed under the terms of the GNU General Public
   License, either version 3, or any later version of the license. See COPYING
@@ -19,8 +18,10 @@ ctlseqs
 
   See INSTALL.md for instructions on how to build and install ctlseqs.
 
-  Visit the [project homepage] for documentation, mailing lists, releases,
-  and everything else about ctlseqs.
+  See `info ctlseqs` for documentation.
+
+  Visit the [project homepage] for online documentation, mailing lists,
+  releases, and everything else about ctlseqs.
 
 
 <!-- Reference Links -->

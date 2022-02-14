@@ -33,7 +33,8 @@ is enabled, also save those values when the match is successful.
 .PP
 Argument
 .I timeout
-is the maximum duration of time (in milliseconds) to wait until any data can be read.
+is the maximum duration of time (in milliseconds) to wait until any data can be
+read.
 If
 .I timeout
 is -1, the function blocks indefinitely. If option
@@ -60,11 +61,13 @@ A control sequence is successfully read, but fails to match any pattern in
 .IR matcher .
 .TP
 .B CTLSEQS_PARTIAL
-Data is read successfully and can be recognized as part of a control sequence, but is not yet terminated.
-Partial sequence is not consumed from the read buffer.
+Data is read successfully and can be recognized as part of a control sequence,
+but is not yet terminated.  Partial sequence is not consumed from the read
+buffer.
 .TP
 .B CTLSEQS_NOSEQ
-Data is read successfully, but cannot be recognized as a valid control sequence.
+Data is read successfully, but cannot be recognized as a valid control
+sequence.
 .TP
 .B CTLSEQS_TIMEOUT
 The specified
@@ -83,13 +86,15 @@ End-of-file is encountered, and no data is read.
 An unexpected error occurs during a system call within the function.
 .TP
 .B CTLSEQS_INTR
-A system call within the function is interrupted by a signal, and no data is read.
+A system call within the function is interrupted by a signal, and no data is
+read.
 .
 .SH COPYRIGHT
 Copyright (c)  2020,2021  CismonX <admin@cismon.net>
 .PP
-Copying and distribution of this file, with or without modification, are permitted in any medium without royalty, provided the copyright notice and this notice are preserved.
-This file is offered as-is, without any warranty.
+Copying and distribution of this file, with or without modification, are
+permitted in any medium without royalty, provided the copyright notice and
+this notice are preserved.  This file is offered as-is, without any warranty.
 .
 .SH SEE ALSO
 .BR ctlseqs_match (3),

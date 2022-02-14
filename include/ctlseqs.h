@@ -327,8 +327,8 @@
 // Restore DEC Private Mode Values
 #define CTLSEQS_XTRESTORE(is)                      CTLSEQS_CSI "?" is "r"
 // Change Attributes in Rectangular Area
-#define CTLSEQS_DECCARA(t, l, b, r, i)             \
-    CTLSEQS_CSI t ";" l ";" b ";" r ";" i "$r"
+#define CTLSEQS_DECCARA(t, l, b, r, is)            \
+    CTLSEQS_CSI t ";" l ";" b ";" r ";" is "$r"
 // Save cursor
 #define CTLSEQS_SCOSC()                            CTLSEQS_CSI "s"
 // Set left and right margins
@@ -342,8 +342,8 @@
 // Set warning-bell volume
 #define CTLSEQS_DECSWBV(i)                         CTLSEQS_CSI i " t"
 // Reverse Attributes in Rectangular Area
-#define CTLSEQS_DECRARA(t, l, b, r, i)             \
-    CTLSEQS_CSI t ";" l ";" b ";" r ";" i "$t"
+#define CTLSEQS_DECRARA(t, l, b, r, is)            \
+    CTLSEQS_CSI t ";" l ";" b ";" r ";" is "$t"
 // Restore cursor
 #define CTLSEQS_SCORC()                            CTLSEQS_CSI "u"
 // Set margin-bell volume

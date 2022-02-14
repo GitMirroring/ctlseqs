@@ -38,13 +38,15 @@ struct ctlseqs_reader_options {
 .PP
 Field
 .I result
-is the pointer to the buffer where the values extracted from the matching sequence of
+is the pointer to the buffer where the values extracted from the matching
+sequence of
 .B ctlseqs_read
 will be stored.
 .PP
 Field
 .I maxlen
-specifies the maximum possible length (in bytes) of control sequence to be read.
+specifies the maximum possible length (in bytes) of control sequence to be
+read.
 .PP
 Field
 .I fd
@@ -84,13 +86,15 @@ Fails to allocate sufficient memory.
 .B CTLSEQS_ERROR
 Attempts to change
 .I maxlen
-value, but data in the internal read buffer will be lost due to truncation, if done so.
+value, but data in the internal read buffer will be lost due to truncation, if
+done so.
 .
 .SH COPYRIGHT
 Copyright (c)  2020,2021  CismonX <admin@cismon.net>
 .PP
-Copying and distribution of this file, with or without modification, are permitted in any medium without royalty, provided the copyright notice and this notice are preserved.
-This file is offered as-is, without any warranty.
+Copying and distribution of this file, with or without modification, are
+permitted in any medium without royalty, provided the copyright notice and
+this notice are preserved.  This file is offered as-is, without any warranty.
 .
 .SH SEE ALSO
 .BR ctlseqs_match (3),
