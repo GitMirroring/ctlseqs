@@ -158,7 +158,7 @@ struct ctlseqs_reader {
     bool                 save_matched;
 };
 
-ctlseqs_hot static inline int
+static inline int ctlseqs_hot
 ctlseqs_poll(
     struct pollfd *pollfd,
     int            timeout
@@ -184,7 +184,7 @@ ctlseqs_poll(
     }
 }
 
-ctlseqs_hot static inline int
+static inline int ctlseqs_hot
 ctlseqs_do_read(
     struct ctlseqs_reader *reader
 ) {
@@ -211,7 +211,7 @@ ctlseqs_do_read(
     }
 }
 
-ctlseqs_hot static enum ctlseqs_state
+static enum ctlseqs_state ctlseqs_hot
 ctlseqs_state_transition(
     enum ctlseqs_state state,
     char               ch
@@ -294,7 +294,7 @@ ctlseqs_state_transition(
     }
 }
 
-ctlseqs_hot static char const *
+static char const * ctlseqs_hot
 ctlseqs_fetch_value(
     char const           *seq,
     int                   type,
@@ -342,7 +342,7 @@ ctlseqs_fetch_value(
     }
 }
 
-ctlseqs_hot static ssize_t
+static ssize_t ctlseqs_hot
 ctlseqs_match_pattern(
     struct ctlseqs_matcher    const *matcher,
     struct ctlseqs_match_args const *args
@@ -399,7 +399,7 @@ ctlseqs_match_pattern(
     return CTLSEQS_NOMATCH;
 }
 
-ctlseqs_hot static inline ssize_t
+static inline ssize_t ctlseqs_hot
 ctlseqs_do_match(
     struct ctlseqs_matcher const *matcher,
     struct ctlseqs_match_args    *args
@@ -435,7 +435,7 @@ ctlseqs_do_match(
     return retval;
 }
 
-ctlseqs_hot static ssize_t
+static ssize_t ctlseqs_hot
 ctlseqs_reader_match(
     struct ctlseqs_reader        *reader,
     struct ctlseqs_matcher const *matcher
@@ -634,7 +634,7 @@ ctlseqs_reader_config(
             return CTLSEQS_ERROR;
         }
         char *rbuf = realloc(reader->rbuf, readlen);
-        if (rbuf == NULL) {
+        if (ctlseqs_unlikely(rbuf == NULL)) {
             return CTLSEQS_NOMEM;
         }
         reader->readlen = readlen;
@@ -698,7 +698,7 @@ ctlseqs_purge(
     reader->state = ctlseqs_state_none;
 }
 
-ctlseqs_cold void
+void ctlseqs_cold
 ctlseqs_reader_free(
     struct ctlseqs_reader *reader
 ) {

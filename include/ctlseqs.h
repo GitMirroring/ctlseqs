@@ -250,12 +250,12 @@
 #define CTLSEQS_SU(n)                              CTLSEQS_CSI n "S"
 // Set or request graphics attribute
 #define CTLSEQS_XTSMGRAPHICS(i1, i2, is)           \
-    CTLSEQS_CSI "?" i1 ";" i2 ";" is "S"
+        CTLSEQS_CSI "?" i1 ";" i2 ";" is "S"
 // Scroll Down $n Line(s)
 #define CTLSEQS_SD(n)                              CTLSEQS_CSI n "T"
 // Initiate highlight mouse tracking
 #define CTLSEQS_XTHIMOUSE(f, x, y, fr, lr)         \
-    CTLSEQS_CSI f ";" x ";" y ";" fr ";" lr "T"
+        CTLSEQS_CSI f ";" x ";" y ";" fr ";" lr "T"
 // Reset title mode features to default value
 #define CTLSEQS_XTRMTITLE(is)                      CTLSEQS_CSI ">" is "T"
 // Erase $n Character(s)
@@ -328,7 +328,7 @@
 #define CTLSEQS_XTRESTORE(is)                      CTLSEQS_CSI "?" is "r"
 // Change Attributes in Rectangular Area
 #define CTLSEQS_DECCARA(t, l, b, r, is)            \
-    CTLSEQS_CSI t ";" l ";" b ";" r ";" is "$r"
+        CTLSEQS_CSI t ";" l ";" b ";" r ";" is "$r"
 // Save cursor
 #define CTLSEQS_SCOSC()                            CTLSEQS_CSI "s"
 // Set left and right margins
@@ -343,46 +343,46 @@
 #define CTLSEQS_DECSWBV(i)                         CTLSEQS_CSI i " t"
 // Reverse Attributes in Rectangular Area
 #define CTLSEQS_DECRARA(t, l, b, r, is)            \
-    CTLSEQS_CSI t ";" l ";" b ";" r ";" is "$t"
+        CTLSEQS_CSI t ";" l ";" b ";" r ";" is "$t"
 // Restore cursor
 #define CTLSEQS_SCORC()                            CTLSEQS_CSI "u"
 // Set margin-bell volume
 #define CTLSEQS_DECSMBV(i)                         CTLSEQS_CSI i " u"
 // Copy Rectangular Area
 #define CTLSEQS_DECCRA(t, l, b, r, sp, dt, dl, dp) \
-    CTLSEQS_CSI t ";" l ";" b ";" r ";" sp ";" dt ";" dl ";" dp "$v"
+        CTLSEQS_CSI t ";" l ";" b ";" r ";" sp ";" dt ";" dl ";" dp "$v"
 // Request presentation state report
 #define CTLSEQS_DECRQPSR(i)                        CTLSEQS_CSI i "$w"
 // Enable Filter Rectangle
 #define CTLSEQS_DECEFR(t, l, b, r)                 \
-    CTLSEQS_CSI t ";" l ";" b ";" r "'w"
+        CTLSEQS_CSI t ";" l ";" b ";" r "'w"
 // Request Terminal Parameters
 #define CTLSEQS_DECREQTPARM(i)                     CTLSEQS_CSI i "x"
 // Select Attribute Change Extent
 #define CTLSEQS_DECSACE(i)                         CTLSEQS_CSI i "*x"
 // Fill Rectangular Area
 #define CTLSEQS_DECFRA(c, t, l, b, r)              \
-    CTLSEQS_CSI c ";" t ";" l ";" b ";" r "$x"
+        CTLSEQS_CSI c ";" t ";" l ";" b ";" r "$x"
 // Select checksum extension
 #define CTLSEQS_XTCHECKSUM(i)                      CTLSEQS_CSI i "#y"
 // Request Checksum of Rectangular Area
 #define CTLSEQS_DECRQCRA(id, p, t, l, b, r)        \
-    CTLSEQS_CSI id ";" p ";" t ";" l ";" b ";" r "*y"
+        CTLSEQS_CSI id ";" p ";" t ";" l ";" b ";" r "*y"
 // Enable Locator Reporting
 #define CTLSEQS_DECELR(i1, i2)                     CTLSEQS_CSI i1 ";" i2 "'z"
 // Erase Rectangular Area
 #define CTLSEQS_DECERA(t, l, b, r)                 \
-    CTLSEQS_CSI t ";" l ";" b ";" r "$z"
+        CTLSEQS_CSI t ";" l ";" b ";" r "$z"
 // Select Locator Events
 #define CTLSEQS_DECSLE(is)                         CTLSEQS_CSI is "'{"
 // Push video attributes onto stack
 #define CTLSEQS_XTPUSHSGR(is)                      CTLSEQS_CSI is "#{"
 // Selective Erase Rectangular Area
 #define CTLSEQS_DECSERA(t, l, b, r)                \
-    CTLSEQS_CSI t ";" l ";" b ";" r "${"
+        CTLSEQS_CSI t ";" l ";" b ";" r "${"
 // Report selected graphic rendition
 #define CTLSEQS_XTREPORTSGR(t, l, b, r)            \
-    CTLSEQS_CSI t ";" l ";" b ";" r "$|"
+        CTLSEQS_CSI t ";" l ";" b ";" r "$|"
 // Select columns per page
 #define CTLSEQS_DECSCPP(i)                         CTLSEQS_CSI i "$|"
 // Request Locator Position
@@ -413,7 +413,7 @@
 #define CTLSEQS_RESP_PRIMARY_DA(ns)             CTLSEQS_CSI "?" ns "c"
 // Secondary DA response message
 #define CTLSEQS_RESP_SECONDARY_DA(n1, n2, n3)   \
-    CTLSEQS_CSI ">" n1 ";" n2 ";" n3 "c"
+        CTLSEQS_CSI ">" n1 ";" n2 ";" n3 "c"
 // DECLRP response message
 #define CTLSEQS_RESP_DECXCPR(n1, n2)            CTLSEQS_CSI "?" n1 ";" n2 "R"
 // DSR response message
@@ -432,10 +432,10 @@
 #define CTLSEQS_RESP_DECRQCRA(n, s)             CTLSEQS_DCS n "!~" s CTLSEQS_ST
 // DECRQLP response message
 #define CTLSEQS_RESP_DECRQLP(e, b, row, col, p) \
-    CTLSEQS_CSI e ";" b ";" row ";" col ";" p "&w"
+        CTLSEQS_CSI e ";" b ";" row ";" col ";" p "&w"
 // Mouse response in SGR mouse mode
 #define CTLSEQS_RESP_SGR_MOUSE(n, col, row, c)  \
-    CTLSEQS_CSI "<" n ";" col ";" row c
+        CTLSEQS_CSI "<" n ";" col ";" row c
 
 /// PC-Style Function Keys
 
